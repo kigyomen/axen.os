@@ -2,10 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDown, Send } from "lucide-react";
+import { ArrowDown, Send, Sparkles } from "lucide-react";
 import { ActionSuggestions } from "@/components/coach/ActionSuggestions";
-import { CoachCharacterAvatar } from "@/components/coach/CoachCharacterAvatar";
-import { resolveCoachCharacter } from "@/lib/coach/characters";
 import {
   computeStreamingDisplayText,
   EMPTY_COACH_ACTIONS,
@@ -16,21 +14,13 @@ import {
   type CoachNextStepSuggestion,
 } from "@/lib/coach/actions-schema";
 import { AI_COACH_CONSENT_REQUIRED_CODE } from "@/lib/coach/consent";
-import type { CoachCharacterId, CoachMessage } from "@/lib/supabase/types";
+import type { CoachMessage } from "@/lib/supabase/types";
 
 /** stateを持つ側でのみ使う型。propsを増やしすぎないよう最小限にする。 */
 interface CoachChatProps {
   initialMessages: CoachMessage[];
   /** start-guide等から遷移した際に、入力欄へあらかじめ入れておく文章(自動送信はしない)。 */
   initialInput?: string;
-  /**
-   * 選択中のAIコーチ。サーバー側(coach/page.tsx)で既に
-   * resolveCoachCharacter()により有効な値へ解決済みのIDのみを渡す
-   * (キャラクター定義のfallbackIconはReactコンポーネント参照のため、
-   * Server ComponentからはこのIDのみを渡し、定義自体はこのコンポーネント内で
-   * 解決する)。
-   */
-  coachCharacterId: CoachCharacterId;
   /**
    * 【一時的な調査用】trueの場合だけ、直前の回答で受け取った提案ボタンのデータの状況
    * (区切りの検出・データ長・解析成否・候補数)を表示する。本文・質問の文面は表示しない。
@@ -62,10 +52,8 @@ function toChatMessage(message: CoachMessage): ChatMessage {
 export function CoachChat({
   initialMessages,
   initialInput,
-  coachCharacterId,
   debug = false,
 }: CoachChatProps) {
-  const character = resolveCoachCharacter(coachCharacterId);
   const router = useRouter();
   const [messages, setMessages] = useState<ChatMessage[]>(
     initialMessages.map(toChatMessage),
@@ -239,11 +227,14 @@ export function CoachChat({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
-        <CoachCharacterAvatar characterId={character.id} size="md" />
+        <div
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+          aria-hidden
+        >
+          <Sparkles className="h-5 w-5" />
+        </div>
         <div>
-          <p className="text-sm font-semibold text-foreground">
-            {character.name}（{character.typeLabel}）
-          </p>
+          <p className="text-sm font-semibold text-foreground">AIコーチ</p>
           <p className="text-xs text-muted-foreground">
             事業の状況を踏まえてアドバイスします(1日20メッセージまで)
           </p>

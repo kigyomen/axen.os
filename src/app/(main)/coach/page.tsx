@@ -1,7 +1,6 @@
 import { CoachChat } from "@/components/coach/CoachChat";
 import { CoachConsentPanel } from "@/components/coach/CoachConsentPanel";
 import { hasAiCoachConsent } from "@/lib/coach/consent";
-import { resolveCoachCharacter } from "@/lib/coach/characters";
 import { getCurrentBusiness } from "@/lib/supabase/business";
 import { getCoachMessages } from "@/lib/supabase/coach-messages";
 import { getCurrentProfile } from "@/lib/supabase/profile";
@@ -19,7 +18,6 @@ export default async function CoachPage({
     getCurrentProfile(),
   ]);
   const { prompt, coachDebug } = await searchParams;
-  const coachCharacterId = resolveCoachCharacter(profile?.coach_character).id;
 
   if (!business) {
     return (
@@ -48,7 +46,6 @@ export default async function CoachPage({
       key={business.id}
       initialMessages={initialMessages}
       initialInput={prompt}
-      coachCharacterId={coachCharacterId}
       // 【一時的な調査用】URLに?coachDebug=1がある場合だけ、質問候補の受信状況を表示する。
       debug={coachDebug === "1"}
     />
