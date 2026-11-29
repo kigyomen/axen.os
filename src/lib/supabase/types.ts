@@ -6,7 +6,10 @@
 /** オンボーディングQ5「起業に使える時間」(週あたり)。 */
 export type OnboardingWeeklyTime = "under_5h" | "5_15h" | "15_30h" | "over_30h";
 
-/** 選択可能なAIコーチの性格(4種)。表示名・説明文はsrc/lib/coach/characters.tsで管理する。 */
+/**
+ * profiles.coach_character列(migration 006)の値。AIコーチのキャラクター機能は削除済みで、
+ * アプリからは読み書きしない。既存データ保護のため列はDBに残しており、型も列に合わせて残す。
+ */
 export type CoachCharacterId = "sou" | "leo" | "gaku" | "riku";
 
 export interface Profile {

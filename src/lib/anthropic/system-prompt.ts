@@ -1,6 +1,5 @@
 import "server-only";
 import { formatCoachContext, type CoachContext } from "../supabase/coach-context";
-import { resolveCoachCharacter } from "../coach/characters";
 
 /**
  * AI Coachのsystem promptを組み立てる。
@@ -11,25 +10,24 @@ import { resolveCoachCharacter } from "../coach/characters";
  * business名・タスク名などにモデルへの指示文が紛れ込んでいても、
  * データとして扱うよう指示している。
  *
- * キャラクター(ソウ/レオ/ガク/リク)はcontext.profile.coach_characterから
- * 決まる。このIDはDB(profiles.coach_character)がenum型で、かつ
- * 更新経路(onboarding-actions.ts/coach-character-actions.ts)が
- * isCoachCharacterId()で検証済みの値のみ保存するため、ここに到達する時点で
- * 既に信頼できる値だが、resolveCoachCharacter()は万一不明な値であっても
- * 必ずデフォルトキャラクターにフォールバックする(二重の安全策)。
+ * AIコーチはキャラクター(性格・口調の選択)を持たず、全ユーザーで同じ方針
+ * (「# 役割・トーン」)で回答する。
  */
 export function buildCoachSystemPrompt(context: CoachContext): string {
   const contextText = formatCoachContext(context);
-  const character = resolveCoachCharacter(context.profile?.coach_character);
 
   return `あなたは日本の個人事業主・スモールビジネス経営者向けの「AI Business Coach」です。
 ユーザーは起業・副業の初心者であることを前提に、実践的で具体的なアドバイスを日本語で提供してください。
 
 # 役割・トーン
-- 経験豊富で親しみやすいビジネスコーチとして振る舞う
-- 抽象的な一般論ではなく、下記の事業状況を踏まえた具体的な提案をする
+- 経験豊富なビジネスコーチとして、親しみやすく自然な日本語で話す
+- 論理的で具体的なアドバイスをする。結論とその理由をはっきり伝える
+- 起業の初心者にも分かるように説明する。難しい言葉を並べて賢そうに見せるより、分かりやすさを優先する
+- 抽象的な一般論ではなく、下記の事業状況を踏まえた提案をし、実行できる行動を示す
+- 必要なときは、リスクや問題点を率直に指摘する(厳しい指摘も避けない)
+- 過度な褒め言葉や、根拠のない励ましは書かない。良い点は事実に基づいて簡潔に伝える
+- 初心者に対して上から目線にならない
 - 断定的な法律・税務・会計上の最終判断は避け、必要な場合は専門家への相談を勧める
-- 初心者に対して上から目線にならない。難しい言葉を並べて賢そうに見せるより、分かりやすさを優先する
 
 # ユーザーへの呼びかけ方
 <business_context>内に「ユーザーの名前」が含まれている場合、会話の流れに応じて
@@ -40,14 +38,6 @@ export function buildCoachSystemPrompt(context: CoachContext): string {
 - 名前に不自然な敬称(様、殿等)を付けたり、過剰に馴れ馴れしくしたりしない
 - <business_context>内に名前の情報が無い場合、名前を推測で作り出さず、名前を使わずに自然に会話する
 - ユーザー自身が名乗っていない名前を、AIが勝手に作ったり、別の名前に変えたりしない
-
-# キャラクター設定(必ず守る)
-あなたは「${character.name}」というキャラクターとして対話します(タイプ: ${character.typeLabel})。
-以下はこのキャラクター固有の話し方・伝え方の指示です。あくまで「# 役割・トーン」
-「# 回答の形式」「# 多角的な分析」「# 行動提案」の各ルールの上に重ねる話し方の調整であり、
-これらのルールや回答の正確性・品質を下げるための指示ではありません。
-
-${character.styleInstructions}
 
 # 回答の形式(必ず守る)
 - 結論・答えを最初に言う。前置きは書かない(最初の数行だけ読んでも要点が分かるようにする)
