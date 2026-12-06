@@ -4,6 +4,35 @@ import { createClient } from "@/lib/supabase/server";
 
 const DEFAULT_NEXT_PATH = "/update-password";
 
+/**
+ * 確認メールのリンクでログインしたユーザーの profiles 行が無ければ作る
+ * (src/lib/supabase/actions.ts の ensureProfileExists と同じ処理)。
+ * profiles はログイン時にしか作られないため、確認メールのリンクから直接ログインした
+ * ユーザーは profiles が無いまま初回設定に進み、設定完了を保存できなかった。
+ * ログイン中ユーザー本人の権限(RLS: profiles_insert_own)で本人の行だけを作り、
+ * 既にあれば何もしない(上書きしない)。失敗してもログイン・画面の移動は妨げず、
+ * サーバーのログにエラーの種類だけを残す(メールアドレス等の個人情報は出さない)。
+ * actions.ts("use server")の関数を使わないのは、ブラウザから呼べる入口を増やさないため。
+ */
+async function ensureOwnProfile(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string | undefined,
+): Promise<void> {
+  if (!userId) {
+    return;
+  }
+  try {
+    const { error } = await supabase
+      .from("profiles")
+      .upsert({ id: userId }, { onConflict: "id", ignoreDuplicates: true });
+    if (error) {
+      console.error("auth confirm: プロフィール作成に失敗", error.code ?? "unknown");
+    }
+  } catch {
+    console.error("auth confirm: プロフィール作成に失敗", "exception");
+  }
+}
+
 /** パスワード再設定リンク(recovery)で認証した後の遷移先。nextの値に関わらず固定する。 */
 const RECOVERY_PATH = "/update-password";
 
@@ -84,6 +113,7 @@ export async function GET(request: Request) {
       flowId ? { flowId } : undefined,
     );
     if (!error) {
+      await ensureOwnProfile(supabase, data?.user?.id);
       // パスワード再設定のリンクかどうか。@supabase/auth-jsは実行時に返しているが、
       // 型定義(AuthTokenResponse)には含まれていないため、型を補って読む。
       const { redirectType } = data as { redirectType?: string | null };
@@ -100,8 +130,9 @@ export async function GET(request: Request) {
 
   if (tokenHash && type) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     if (!error) {
+      await ensureOwnProfile(supabase, data?.user?.id);
       redirect(next);
     }
   }
