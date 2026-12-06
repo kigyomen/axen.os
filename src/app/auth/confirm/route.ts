@@ -50,6 +50,29 @@ const LINK_EXPIRED_PATH = "/reset-password?error=expired";
 const LINK_OTHER_BROWSER_PATH = "/reset-password?error=other_browser";
 
 /**
+ * 会員登録の確認メールのリンクを、登録とは別のブラウザで開いた場合の遷移先。
+ * ?code= が届いている時点でSupabase側のメール確認は済んでいるため、
+ * ログイン画面で「メールの確認は完了しました」と案内する。
+ */
+const SIGNUP_CONFIRMED_LOGIN_PATH = "/login?notice=email_confirmed";
+
+/**
+ * 会員登録の確認メールのリンクが、期限切れ・使用済みなどで失敗した場合の遷移先。
+ * メール確認が済んでいるかは判別できないため、ログイン画面で断定しない形で案内する。
+ */
+const SIGNUP_LINK_FAILED_LOGIN_PATH = "/login?notice=email_link_failed";
+
+/**
+ * パスワード再設定のメールのリンクかどうか。再設定のメールの戻り先には必ず
+ * next=/update-password が付く(actions.tsのredirectTo、proxy.tsの古いリンクの転送、
+ * README.mdのメールテンプレート)。会員登録の確認メールには付かない。
+ * 遷移先(案内する画面)を選ぶためだけに使い、認証の判定には使わない。
+ */
+function isPasswordRecoveryLink(rawNext: string | null, type: EmailOtpType | null): boolean {
+  return rawNext === RECOVERY_PATH || type === "recovery";
+}
+
+/**
  * メール内リンクのnextクエリパラメータで許可する遷移先(完全一致)。
  * 実際に使っているのは、会員登録の確認後の"/"と、パスワード再設定後の
  * "/update-password"の2つだけ(README.mdのメールテンプレート、actions.tsのredirectTo)。
@@ -102,6 +125,7 @@ export async function GET(request: Request) {
   const rawNext = searchParams.get("next");
   const next = resolveSafeNextPath(rawNext);
   const code = searchParams.get("code");
+  const isRecoveryLink = isPasswordRecoveryLink(rawNext, type);
 
   if (code) {
     const supabase = await createClient();
@@ -123,9 +147,9 @@ export async function GET(request: Request) {
       redirect(rawNext ? next : CODE_FLOW_DEFAULT_PATH);
     }
     if (error.code === "pkce_code_verifier_not_found") {
-      redirect(LINK_OTHER_BROWSER_PATH);
+      redirect(isRecoveryLink ? LINK_OTHER_BROWSER_PATH : SIGNUP_CONFIRMED_LOGIN_PATH);
     }
-    redirect(LINK_EXPIRED_PATH);
+    redirect(isRecoveryLink ? LINK_EXPIRED_PATH : SIGNUP_LINK_FAILED_LOGIN_PATH);
   }
 
   if (tokenHash && type) {
@@ -135,6 +159,13 @@ export async function GET(request: Request) {
       await ensureOwnProfile(supabase, data?.user?.id);
       redirect(next);
     }
+    redirect(isRecoveryLink ? LINK_EXPIRED_PATH : SIGNUP_LINK_FAILED_LOGIN_PATH);
+  }
+
+  // Supabaseがリンクの期限切れ等を ?error= 付きで返した場合。会員登録の確認メールなら
+  // ログイン画面に案内する(それ以外は従来どおり)。
+  if (!isRecoveryLink && (searchParams.has("error") || searchParams.has("error_code"))) {
+    redirect(SIGNUP_LINK_FAILED_LOGIN_PATH);
   }
 
   redirect(LINK_EXPIRED_PATH);

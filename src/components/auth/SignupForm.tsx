@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signup, type AuthActionState } from "@/lib/supabase/actions";
 
@@ -16,8 +17,20 @@ export function SignupForm() {
 
   if (state.success) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-4 text-center">
-        <p className="text-sm leading-relaxed text-green-400">{state.success}</p>
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-green-500/20 bg-green-500/10 px-4 py-4 text-center">
+          <p className="text-sm leading-relaxed text-green-400">{state.success}</p>
+        </div>
+        <ul className="flex list-disc flex-col gap-1.5 pl-5 text-xs leading-relaxed text-muted-foreground">
+          <li>メールが届かないときは、迷惑メールフォルダも確認してください。</li>
+          <li>メールのリンクを押したあとは、ログイン画面からログインできます。</li>
+        </ul>
+        <Link
+          href="/login"
+          className="w-full rounded-xl border border-border bg-surface py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
+        >
+          ログイン画面へ
+        </Link>
       </div>
     );
   }
