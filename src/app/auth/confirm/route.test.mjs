@@ -100,20 +100,32 @@ test("code形式: 再設定以外でも、外部サイトへのnextは拒否す�
   }
 });
 
-test("code形式: 別のブラウザで開いた(PKCEの検証用の値が無い)場合は案内画面へ", async () => {
+test("code形式: 別のブラウザで開いた(PKCEの検証用の値が無い)場合、再設定のリンクなら再設定の案内画面へ", async () => {
   state.exchangeResult = {
     data: { user: null, session: null, redirectType: null },
     error: { code: "pkce_code_verifier_not_found", message: "missing" },
   };
-  assert.equal(await redirectedTo("?code=abc"), "/reset-password?error=other_browser");
+  assert.equal(
+    await redirectedTo("?code=abc&next=/update-password"),
+    "/reset-password?error=other_browser",
+  );
 });
 
-test("code形式: 期限切れ・使用済みのcodeは期限切れの画面へ", async () => {
+test("code形式: 別のブラウザで開いた場合、会員登録の確認メールならログイン画面へ(確認完了の案内)", async () => {
+  state.exchangeResult = {
+    data: { user: null, session: null, redirectType: null },
+    error: { code: "pkce_code_verifier_not_found", message: "missing" },
+  };
+  assert.equal(await redirectedTo("?code=abc"), "/login?notice=email_confirmed");
+});
+
+test("code形式: 期限切れ・使用済みのcodeは、再設定なら期限切れの画面、会員登録ならログイン画面(断定しない案内)へ", async () => {
   state.exchangeResult = {
     data: { user: null, session: null, redirectType: null },
     error: { code: "flow_state_expired", message: "expired" },
   };
-  assert.equal(await redirectedTo("?code=abc"), "/reset-password?error=expired");
+  assert.equal(await redirectedTo("?code=abc&next=/update-password"), "/reset-password?error=expired");
+  assert.equal(await redirectedTo("?code=abc"), "/login?notice=email_link_failed");
 });
 
 test("code形式: sb_flow_idがあれば交換時に渡す", async () => {
@@ -136,6 +148,12 @@ test("token_hash形式: 従来どおりverifyOtpで検証し、nextへ進む", a
 test("token_hash形式: 検証に失敗したら期限切れの画面へ", async () => {
   state.verifyResult = { error: { message: "invalid" } };
   assert.equal(await redirectedTo("?token_hash=th&type=recovery"), "/reset-password?error=expired");
+});
+
+test("token_hash形式: 会員登録の確認で検証に失敗したら、ログイン画面(断定しない案内)へ", async () => {
+  state.verifyResult = { error: { message: "invalid" } };
+  assert.equal(await redirectedTo("?token_hash=th&type=signup&next=/"), "/login?notice=email_link_failed");
+  assert.equal(await redirectedTo("?token_hash=th&type=email"), "/login?notice=email_link_failed");
 });
 
 test("token_hash形式: 外部サイトへのnextは拒否し、既定の/update-passwordへ進む", async () => {
@@ -180,7 +198,14 @@ test("許可リストにある/と/update-passwordは、そのまま使う", asy
   assert.equal(await redirectedTo("?token_hash=th&type=signup&next=/%20"), "/update-password");
 });
 
-test("codeもtoken_hashも無い場合は期限切れの画面へ", async () => {
+test("codeもtoken_hashも無い場合は期限切れの画面へ(会員登録のリンクのエラーはログイン画面へ)", async () => {
   assert.equal(await redirectedTo(""), "/reset-password?error=expired");
-  assert.equal(await redirectedTo("?error=access_denied&error_code=otp_expired"), "/reset-password?error=expired");
+  assert.equal(
+    await redirectedTo("?error=access_denied&error_code=otp_expired"),
+    "/login?notice=email_link_failed",
+  );
+  assert.equal(
+    await redirectedTo("?next=/update-password&error=access_denied&error_code=otp_expired"),
+    "/reset-password?error=expired",
+  );
 });
