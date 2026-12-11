@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "サポート | 起業しよ。",
-  description: "「起業しよ。」のお問い合わせ先・不具合報告・アカウント削除方法について説明します。",
+  description: "「起業しよ。」のお問い合わせ先・よくある質問・アカウント削除方法について説明します。",
 };
 
 function Section({
@@ -43,6 +43,10 @@ export default function SupportPage() {
         </p>
       </Section>
 
+      <Section title="運営者">
+        <p>起業しよ。運営</p>
+      </Section>
+
       <Section title="お問い合わせ先">
         <p>
           不具合の報告、操作方法に関するご質問、機能へのご要望など、本アプリに関するお問い合わせは、以下のメールアドレスまでご連絡ください。
@@ -56,7 +60,7 @@ export default function SupportPage() {
           </a>
         </p>
         <p>
-          お問い合わせの際は、ご利用の環境（Web版／Androidアプリ版など）と、発生している状況をできるだけ詳しくお知らせください。
+          お問い合わせの際は、ご利用の端末（iPhone・Web版など）と、発生している状況をできるだけ詳しくお知らせください。
         </p>
       </Section>
 
@@ -72,8 +76,43 @@ export default function SupportPage() {
 
       <Section title="返信について">
         <p>
-          お問い合わせへの返信までお時間をいただく場合があります。あらかじめご了承ください。
+          お問い合わせには、通常3営業日以内を目安に、メールで返信します。内容によっては、お時間をいただく場合があります。あらかじめご了承ください。
         </p>
+      </Section>
+
+      <Section title="よくある質問">
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium text-foreground">Q. 利用料金はかかりますか?</h3>
+          <p>A. いいえ。すべての機能を無料でご利用いただけます。アプリ内課金はありません。</p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium text-foreground">Q. パスワードを忘れてしまいました。</h3>
+          <p>
+            A. ログイン画面の「パスワードをお忘れの方はこちら」から、登録したメールアドレスを入力してください。パスワード再設定用のメールが届きます。
+          </p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium text-foreground">Q. AIコーチに送る情報について知りたいです。</h3>
+          <p>
+            A. AIコーチを初めて使うときに、送信する情報と送信先(Anthropic社のClaude API)をご説明し、同意をいただいた場合だけ送信します。同意は「設定」画面からいつでも取り消せます。詳しくは
+            <Link href="/privacy" className="font-medium text-foreground underline">
+              プライバシーポリシー
+            </Link>
+            をご覧ください。
+          </p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium text-foreground">Q. タスクの期限の通知が届きません。</h3>
+          <p>
+            A. 「設定」画面の「タスク・目標のリマインダー」がオンになっているか、端末の設定でこのアプリの通知が許可されているかをご確認ください。通知はアプリ版でのみ届きます(Web版では届きません)。
+          </p>
+        </div>
+        <div className="flex flex-col gap-1">
+          <h3 className="font-medium text-foreground">Q. 入力したデータは他の人に見られますか?</h3>
+          <p>
+            A. いいえ。入力した事業・タスク・財務などのデータは、ログインしたご本人だけが見られるように管理しています。
+          </p>
+        </div>
       </Section>
 
       <Section title="関連ページ">

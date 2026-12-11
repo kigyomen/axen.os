@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { PlatformText } from "@/components/capacitor/PlatformText";
 import { Capacitor } from "@capacitor/core";
 import {
   updateNotificationPreferences,
@@ -61,7 +62,7 @@ export function NotificationSettingsForm({ profile }: { profile: Profile | null 
         <div>
           <p className="text-sm font-medium text-foreground">タスク・目標のリマインダー</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            期限が近いタスク・目標を、指定した時刻に端末へ通知します(iPhone・Androidのアプリ版のみ。Web版では通知されません)。
+            期限が近いタスク・目標を、指定した時刻に端末へ通知します(<PlatformText ios="iPhoneのアプリ版のみ">iPhone・Androidのアプリ版のみ</PlatformText>。Web版では通知されません)。
           </p>
         </div>
         <label className="relative inline-flex cursor-pointer items-center">
