@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PlatformText } from "@/components/capacitor/PlatformText";
 import type { ReactNode } from "react";
 import Link from "next/link";
 
@@ -44,13 +45,13 @@ export default function PrivacyPolicyPage() {
 
       <div className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4 text-xs leading-relaxed text-muted-foreground">
         <p>
-          本ページは、「起業しよ。」（Web版、Androidアプリ版およびiOSアプリ版。以下「本アプリ」）が実際に取り扱っている情報の種類と利用目的を、現在の実装内容に基づいてご説明するものです。法律の専門家による正式な法的助言や、法令遵守の保証を目的としたものではありません。
+          本ページは、「起業しよ。」（<PlatformText ios="Web版およびiOSアプリ版">Web版、Androidアプリ版およびiOSアプリ版</PlatformText>。以下「本アプリ」）が実際に取り扱っている情報の種類と利用目的を、現在の実装内容に基づいてご説明するものです。法律の専門家による正式な法的助言や、法令遵守の保証を目的としたものではありません。
         </p>
       </div>
 
       <Section title="1. 事業者について">
         <p>
-          本アプリ「起業しよ。」は、アイデアを実際のビジネスに変えることを支援する個人向けアプリです。Android版・iOS版はCapacitorを用いてWeb版と同一の機能・同一のサーバーをそのまま表示するもので、下記「4. 第三者への提供・委託」に記載する広告配信（Google AdMob）を除き、アプリ版独自の追加データ収集は行っていません。
+          本アプリ「起業しよ。」は、アイデアを実際のビジネスに変えることを支援する個人向けアプリです。<PlatformText ios="iOS版">Android版・iOS版</PlatformText>はCapacitorを用いてWeb版と同一の機能・同一のサーバーをそのまま表示するもので、下記「4. 第三者への提供・委託」に記載する広告配信（Google AdMob）を除き、アプリ版独自の追加データ収集は行っていません。
         </p>
       </Section>
 
@@ -107,7 +108,7 @@ export default function PrivacyPolicyPage() {
             AI Coach機能をご利用いただいた際に、入力いただいたメッセージ、直近の会話履歴（最大30件）、および上記の情報を要約した内容（表示名、初回登録時の回答の一部、事業名・業種・ステージ・一言紹介、売上・経費の累計と利益・利益率、未完了タスクの一部、完了済みタスクの件数、ビジネスアイデアの一部、目標の一部）を、回答生成のためにAnthropic社のClaude APIへ送信するため。この送信は、AI Coachの初回利用時に表示する説明に同意いただいた場合にのみ行い、同意は「設定」画面からいつでも取り消せます（取り消し後は、再度同意するまで送信しません）
           </li>
           <li>アカウントの認証・セッション維持のため</li>
-          <li>Android版・iOS版の「設定」画面に広告を表示するため（下記「4. 第三者への提供・委託」を参照）</li>
+          <li><PlatformText ios="iOS版">Android版・iOS版</PlatformText>の「設定」画面に広告を表示するため（下記「4. 第三者への提供・委託」を参照）</li>
         </ul>
       </Section>
 
@@ -128,14 +129,14 @@ export default function PrivacyPolicyPage() {
           </li>
           <li>
             <span className="font-medium text-foreground">Google LLC</span>
-            　— Android版・iOS版の「設定」画面に表示するバナー広告の配信（Google AdMob）。Web版には広告を表示していません
+            　— <PlatformText ios="iOS版">Android版・iOS版</PlatformText>の「設定」画面に表示するバナー広告の配信（Google AdMob）。Web版には広告を表示していません
           </li>
         </ul>
         <p>
-          Google AdMobの広告用SDKは、広告の配信・効果測定・不正防止のために、IPアドレス、端末・OSの種類などの端末情報、広告の表示やタップなどの操作情報、広告識別子（Androidの広告IDなど）を、Googleが収集・利用する場合があります。表示される広告の内容はGoogleが決定し、端末の設定によってはパーソナライズされた広告が表示されることがあります。本アプリが入力いただいた事業データ・タスク・財務情報・AI Coachとの会話内容をGoogleに提供することはありません。
+          Google AdMobの広告用SDKは、広告の配信・効果測定・不正防止のために、IPアドレス、端末・OSの種類などの端末情報、広告の表示やタップなどの操作情報、広告識別子<PlatformText>（Androidの広告IDなど）</PlatformText>を、Googleが収集・利用する場合があります。表示される広告の内容はGoogleが決定し、端末の設定によってはパーソナライズされた広告が表示されることがあります。本アプリが入力いただいた事業データ・タスク・財務情報・AI Coachとの会話内容をGoogleに提供することはありません。
         </p>
         <p>
-          iOS版では、トラッキングの許可（App Tracking Transparency）を求めていないため、iOSの広告識別子（IDFA）は取得されません。また、Appleが提供する広告効果測定の仕組み（SKAdNetwork）に対応しています。Android版では、端末の設定から広告IDのリセットやパーソナライズ広告の無効化を行えます。
+          iOS版では、トラッキングの許可（App Tracking Transparency）を求めていないため、iOSの広告識別子（IDFA）は取得されません。また、Appleが提供する広告効果測定の仕組み（SKAdNetwork）に対応しています。<PlatformText>Android版では、端末の設定から広告IDのリセットやパーソナライズ広告の無効化を行えます。</PlatformText>
         </p>
         <p>
           Googleによる情報の取り扱いについては、
@@ -165,7 +166,7 @@ export default function PrivacyPolicyPage() {
 
       <Section title="5. Cookie等について">
         <p>
-          本アプリ（Web版）は、ログイン状態を維持するための認証用Cookieのみを使用しています。広告配信や行動追跡を目的としたCookieは使用していません。Android版・iOS版においても、Cookieは同様にWebViewを通じて扱われるのみです。なお、Android版・iOS版には、上記「4. 第三者への提供・委託」に記載したGoogle AdMobの広告用SDKが組み込まれています。
+          本アプリ（Web版）は、ログイン状態を維持するための認証用Cookieのみを使用しています。広告配信や行動追跡を目的としたCookieは使用していません。<PlatformText ios="iOS版">Android版・iOS版</PlatformText>においても、Cookieは同様にWebViewを通じて扱われるのみです。なお、<PlatformText ios="iOS版">Android版・iOS版</PlatformText>には、上記「4. 第三者への提供・委託」に記載したGoogle AdMobの広告用SDKが組み込まれています。
         </p>
       </Section>
 
