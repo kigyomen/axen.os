@@ -47,6 +47,12 @@ export default async function LoginPage({
           </p>
         ) : null}
         <LoginForm />
+        <Link
+          href="/preview"
+          className="mt-4 block w-full rounded-xl border border-border bg-surface py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted"
+        >
+          ログインせずに見てみる
+        </Link>
       </AuthCard>
     </main>
   );
