@@ -5,6 +5,7 @@ import { Bar } from "@/components/ui/Bar";
 import { Card } from "@/components/ui/Card";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatCard } from "@/components/ui/StatCard";
+import { MascotGreeting } from "@/components/home/MascotGreeting";
 import { StartGuideCard } from "@/components/home/StartGuideCard";
 import { formatYen } from "@/lib/finance";
 import { stageLabel, stageTone } from "@/lib/idea-stage";
@@ -80,10 +81,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <section className="animate-fade-in-up">
-        <p className="text-xs font-medium text-muted-foreground">おかえりなさい</p>
-        <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-          {business.name}の状態
-        </h2>
+        <MascotGreeting businessName={business.name} />
       </section>
 
       <section className="animate-fade-in-up">
