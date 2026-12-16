@@ -1,28 +1,36 @@
 import { ArrowRight, Compass } from "lucide-react";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
 
-/** ホーム画面の「何から始める？」入口。/start-guideの診断へ誘導する。 */
+/**
+ * ホーム画面の「何から始める？」入口。/start-guideの診断へ誘導する。
+ * ホームで一番目立たせる主役カードのため、背景を--primaryの青・文字を白にする
+ * (白文字と--primaryのコントラスト比はライト5.88・ダーク4.68でいずれも4.5以上)。
+ */
 export function StartGuideCard() {
   return (
-    <Card variant="primary" className="flex items-start gap-4">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-        <Compass className="h-5 w-5 text-primary" aria-hidden />
-      </div>
-      <div className="flex-1">
-        <p className="text-sm font-semibold text-foreground">何から始める？</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-          起業したいけど、何をすればいいか分からない？
-          簡単な質問に答えると、今やるべきことが分かります。
-        </p>
-        <Link
-          href="/start-guide"
-          className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary transition-colors hover:text-primary-dark"
+    <div className="rounded-3xl bg-primary p-5 text-white shadow-lg shadow-primary/25 sm:p-6">
+      <div className="flex items-start gap-4">
+        <div
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15"
+          aria-hidden
         >
-          最初の一歩を決める
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-        </Link>
+          <Compass className="h-6 w-6 text-white" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-extrabold leading-snug text-white">何から始める？</p>
+          <p className="mt-1 text-sm leading-relaxed text-white">
+            起業したいけど、何をすればいいか分からない？
+            簡単な質問に答えると、今やるべきことが分かります。
+          </p>
+        </div>
       </div>
-    </Card>
+      <Link
+        href="/start-guide"
+        className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 text-base font-bold text-primary transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 sm:w-auto sm:inline-flex"
+      >
+        最初の一歩を決める
+        <ArrowRight className="h-5 w-5" aria-hidden />
+      </Link>
+    </div>
   );
 }
