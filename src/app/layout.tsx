@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist_Mono, M_PLUS_Rounded_1c } from "next/font/google";
 import { AndroidBackButtonHandler } from "@/components/capacitor/AndroidBackButtonHandler";
 import { ZoomGuard } from "@/components/layout/ZoomGuard";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -7,9 +7,25 @@ import { ThemeScript } from "@/components/theme/ThemeScript";
 import { THEME_COLOR_DARK, THEME_COLOR_LIGHT } from "@/lib/theme";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// 全体の文字は丸ゴシック「M PLUS Rounded 1c」。日本語の文字は細かいファイル
+// (約380個)に分割されており、ブラウザは画面で使う文字の分だけ読み込む。
+// preload を有効にすると日本語分の約240ファイル(約3.7MB)が全ページで先読み
+// されてしまうため無効にする。読み込みが終わるまでは端末の日本語フォント
+// (fallback)で表示し、終わったら差し替える(display: swap)。
+const roundedSans = M_PLUS_Rounded_1c({
+  variable: "--font-rounded-sans",
+  weight: ["400", "700", "800"],
   subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  fallback: [
+    "Hiragino Maru Gothic ProN",
+    "Hiragino Sans",
+    "Yu Gothic",
+    "Meiryo",
+    "system-ui",
+    "sans-serif",
+  ],
 });
 
 const geistMono = Geist_Mono({
@@ -48,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // ThemeScriptがhydration前にdata-theme属性/style.colorSchemeを
       // 書き換えるため、Reactのサーバー/クライアント不一致警告を抑制する。
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${roundedSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
         <ThemeScript />

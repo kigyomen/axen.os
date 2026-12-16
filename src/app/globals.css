@@ -117,7 +117,7 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
 
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-rounded-sans);
   --font-mono: var(--font-geist-mono);
 }
 
