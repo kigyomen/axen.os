@@ -5,7 +5,7 @@ import Image from "next/image";
  * 吹き出しはダークモードでも白のままにするため、文字色はテーマに関係なく
  * 濃い紺(#16213e)・青(#2456e8)で固定する(白地とのコントラスト比は14.71・5.88)。
  */
-export function MascotGreeting({ businessName }: { businessName: string }) {
+export function MascotGreeting() {
   return (
     <div className="flex items-center gap-3">
       {/*
@@ -36,7 +36,6 @@ export function MascotGreeting({ businessName }: { businessName: string }) {
             おかえり。言うだけならタダ。で、今日なにやった？
           </p>
         </div>
-        <p className="mt-2 truncate pl-2 text-xs text-muted-foreground">{businessName}</p>
       </div>
     </div>
   );

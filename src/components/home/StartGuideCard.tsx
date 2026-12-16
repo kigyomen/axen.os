@@ -19,8 +19,7 @@ export function StartGuideCard() {
         <div className="min-w-0 flex-1">
           <p className="text-lg font-extrabold leading-snug text-white">何から始める？</p>
           <p className="mt-1 text-sm leading-relaxed text-white">
-            起業したいけど、何をすればいいか分からない？
-            簡単な質問に答えると、今やるべきことが分かります。
+            3つの質問に答えるだけで、今日やることが決まる
           </p>
         </div>
       </div>

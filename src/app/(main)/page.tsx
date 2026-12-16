@@ -38,7 +38,7 @@ export default async function DashboardPage() {
     );
   }
 
-  const { business, sales, expenses, openTasks, businessIdeas, activeGoals } = data;
+  const { sales, expenses, openTasks, businessIdeas, activeGoals } = data;
 
   const { sales: salesTotal, expenses: expensesTotal, profit, margin } = calcBusinessSummary(
     sales,
@@ -81,7 +81,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <section className="animate-fade-in-up">
-        <MascotGreeting businessName={business.name} />
+        <MascotGreeting />
       </section>
 
       <section className="animate-fade-in-up">
@@ -111,7 +111,7 @@ export default async function DashboardPage() {
         {openTasks.length > 0 ? (
           <StatCard label="未完了タスク" value={String(openTasks.length)} />
         ) : (
-          <EmptyStatLink label="未完了タスク" href="/tasks" lead="最初のタスクを" tail="作る →" />
+          <EmptyStatLink label="未完了タスク" href="/tasks" lead="タスクを" tail="作る →" />
         )}
         {businessIdeas.length > 0 ? (
           <StatCard label="ビジネスアイデア" value={String(businessIdeas.length)} />
