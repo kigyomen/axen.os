@@ -91,16 +91,35 @@ export default async function DashboardPage() {
       </section>
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="売上" value={formatYen(salesTotal)} />
-        <StatCard
-          label="利益"
-          value={formatYen(profit)}
-          delta={`利益率 ${margin}%`}
-          deltaTone={profit >= 0 ? "good" : "critical"}
-          emphasize
-        />
-        <StatCard label="未完了タスク" value={String(openTasks.length)} />
-        <StatCard label="ビジネスアイデア" value={String(businessIdeas.length)} />
+        {salesTotal > 0 ? (
+          <>
+            <StatCard label="売上" value={formatYen(salesTotal)} />
+            <StatCard
+              label="利益"
+              value={formatYen(profit)}
+              delta={`利益率 ${margin}%`}
+              deltaTone={profit >= 0 ? "good" : "critical"}
+              emphasize
+            />
+          </>
+        ) : (
+          <Card
+            variant="secondary"
+            className="col-span-2 py-3 text-center text-xs leading-relaxed text-muted-foreground"
+          >
+            最初の売上が出たら、ここに売上と利益が表示されるよ
+          </Card>
+        )}
+        {openTasks.length > 0 ? (
+          <StatCard label="未完了タスク" value={String(openTasks.length)} />
+        ) : (
+          <EmptyStatLink label="未完了タスク" href="/tasks" lead="最初のタスクを" tail="作る →" />
+        )}
+        {businessIdeas.length > 0 ? (
+          <StatCard label="ビジネスアイデア" value={String(businessIdeas.length)} />
+        ) : (
+          <EmptyStatLink label="ビジネスアイデア" href="/ideas" lead="最初のアイデアを" tail="書く →" />
+        )}
       </section>
 
       <section>
@@ -265,5 +284,37 @@ export default async function DashboardPage() {
         )}
       </section>
     </div>
+  );
+}
+
+/**
+ * 件数が0のときに、数字の0の代わりに「最初の1件を作る」リンクを出すカード。
+ * スマホ幅の狭いカードで「書/く →」のように不自然に折り返さないよう、
+ * 文言を前半(lead)と折り返さない後半(tail)に分けて渡す。
+ */
+function EmptyStatLink({
+  label,
+  href,
+  lead,
+  tail,
+}: {
+  label: string;
+  href: string;
+  lead: string;
+  tail: string;
+}) {
+  return (
+    <Card className="flex min-w-0 flex-col gap-2">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <Link
+        href={href}
+        className="flex min-h-11 items-center text-sm font-bold text-primary transition-colors hover:text-primary-dark"
+      >
+        <span>
+          {lead}
+          <span className="whitespace-nowrap">{tail}</span>
+        </span>
+      </Link>
+    </Card>
   );
 }
