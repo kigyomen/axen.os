@@ -22,7 +22,7 @@ export function Card({
 }: HTMLAttributes<HTMLDivElement> & { variant?: CardVariant }) {
   return (
     <div
-      className={`rounded-2xl border p-5 ${variantClasses[variant]} ${className}`}
+      className={`rounded-3xl border p-5 ${variantClasses[variant]} ${className}`}
       {...props}
     />
   );

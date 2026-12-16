@@ -49,7 +49,7 @@ export function Modal({
         onClick={onClose}
         className="absolute inset-0 cursor-default"
       />
-      <div className="relative flex max-h-[80dvh] w-full max-w-sm flex-col rounded-2xl border border-border bg-surface shadow-2xl">
+      <div className="relative flex max-h-[80dvh] w-full max-w-sm flex-col rounded-3xl border border-border bg-surface shadow-2xl">
         <div className="flex shrink-0 items-center justify-between px-6 pt-6">
           <h2 className="text-sm font-semibold text-foreground">{title}</h2>
           <button
