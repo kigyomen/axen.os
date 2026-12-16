@@ -8,10 +8,10 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/ideas", label: "Ideas", icon: Lightbulb },
-  { href: "/tasks", label: "Tasks", icon: ListChecks },
-  { href: "/finance", label: "Finance", icon: Wallet },
-  { href: "/goals", label: "Goals", icon: Target },
-  { href: "/coach", label: "Coach", icon: Sparkles },
+  { href: "/", label: "ホーム", icon: LayoutDashboard },
+  { href: "/ideas", label: "アイデア", icon: Lightbulb },
+  { href: "/tasks", label: "タスク", icon: ListChecks },
+  { href: "/finance", label: "お金", icon: Wallet },
+  { href: "/goals", label: "目標", icon: Target },
+  { href: "/coach", label: "コーチ", icon: Sparkles },
 ];
