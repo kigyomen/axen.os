@@ -4,8 +4,8 @@ export type ResolvedTheme = "light" | "dark";
 /** localStorageに保存するテーマ設定のキー。FOUC対策スクリプトと共有する。 */
 export const THEME_STORAGE_KEY = "kigyoshiyo-theme";
 
-export const THEME_COLOR_LIGHT = "#f8f9fc";
-export const THEME_COLOR_DARK = "#0a0a0a";
+export const THEME_COLOR_LIGHT = "#f3f6ff";
+export const THEME_COLOR_DARK = "#0f1530";
 
 export function isThemePreference(value: unknown): value is ThemePreference {
   return value === "light" || value === "dark" || value === "system";
