@@ -6,7 +6,7 @@ import { streakMessage, type StreakResult } from "@/lib/streak";
  * 「🔥 ◯日連続」「最高記録 ◯日」と、その横に1円坊の一言を表示する。
  * スマホでは数字の下に1円坊の一言、PCなど横に広い画面では横並びにする。
  *
- * 吹き出しはホームのあいさつ(MascotGreeting)と同じく、ダークモードでも白地のまま。
+ * ホーム上部の1円坊はこのカードの1体だけ。吹き出しはダークモードでも白地のまま。
  * 文字色はテーマに関係なく濃い紺(#16213e)・青(#2456e8)で固定する。
  */
 export function StreakCard({ streak }: { streak: StreakResult }) {
@@ -22,7 +22,10 @@ export function StreakCard({ streak }: { streak: StreakResult }) {
         </p>
       </div>
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        {/* ダークモードでは1円坊の紺色の線が背景に溶けるため、淡い丸を後ろに敷く */}
+        {/*
+          ダークモードでは1円坊の紺色の線が背景に溶けるため、淡い丸を後ろに敷く。
+          ホームの最上部に出る画像なので先読みする(SVGは画像最適化の対象外のため unoptimized)。
+        */}
         <div className="h-14 w-14 shrink-0 rounded-full in-data-[theme=dark]:bg-[#dce3f5]">
           <Image
             src="/mascot/ichienbo.svg"
@@ -30,6 +33,7 @@ export function StreakCard({ streak }: { streak: StreakResult }) {
             width={56}
             height={56}
             unoptimized
+            preload
             className="h-14 w-14"
           />
         </div>

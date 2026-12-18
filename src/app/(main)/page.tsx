@@ -5,13 +5,14 @@ import { Bar } from "@/components/ui/Bar";
 import { Card } from "@/components/ui/Card";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatCard } from "@/components/ui/StatCard";
-import { MascotGreeting } from "@/components/home/MascotGreeting";
+import { HomeGreeting } from "@/components/home/HomeGreeting";
 import { StartGuideCard } from "@/components/home/StartGuideCard";
 import { StreakCard } from "@/components/home/StreakCard";
 import { formatYen } from "@/lib/finance";
 import { stageLabel, stageTone } from "@/lib/idea-stage";
 import { priorityTone } from "@/lib/task-priority";
 import { getDashboardData } from "@/lib/supabase/dashboard";
+import { getCurrentProfile } from "@/lib/supabase/profile";
 import { getStreak } from "@/lib/supabase/streak";
 import { calcBusinessSummary, calcGoalProgress } from "@/lib/supabase/finance";
 import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
@@ -31,7 +32,12 @@ export default async function DashboardPage() {
   // (main)/layout.tsxで既に呼ばれている分の再取得コストは発生しない。
   // 連続記録(ストリーク)はユーザー全体で1つの記録のため、事業ごとのデータとは別に読み込む。
   // 読み込みに失敗した場合はnullになり、連続記録の表示だけを出さない。
-  const [data, streak] = await Promise.all([getDashboardData(), getStreak()]);
+  // あいさつの名前は(main)/layout.tsxで読み込み済みのプロフィールを使う(cache()で再取得なし)。
+  const [data, streak, profile] = await Promise.all([
+    getDashboardData(),
+    getStreak(),
+    getCurrentProfile(),
+  ]);
 
   if (!data) {
     return (
@@ -86,14 +92,9 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {streak ? (
-        <section className="animate-fade-in-up">
-          <StreakCard streak={streak} />
-        </section>
-      ) : null}
-
-      <section className="animate-fade-in-up">
-        <MascotGreeting />
+      <section className="animate-fade-in-up flex flex-col gap-3">
+        <HomeGreeting displayName={profile?.display_name ?? null} />
+        {streak ? <StreakCard streak={streak} /> : null}
       </section>
 
       <section className="animate-fade-in-up">
