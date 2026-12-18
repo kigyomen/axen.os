@@ -117,8 +117,9 @@ export function FinanceClient({ sales, expenses }: { sales: Sale[]; expenses: Ex
         <StatCard
           label="利益"
           value={formatYen(profit)}
-          delta={profit >= 0 ? "黒字" : "赤字"}
-          deltaTone={profit >= 0 ? "good" : "critical"}
+          // 利益が0円のときは黒字でも赤字でもないため、ラベルを出さない
+          delta={profit > 0 ? "黒字" : profit < 0 ? "赤字" : undefined}
+          deltaTone={profit > 0 ? "good" : "critical"}
         />
         <StatCard label="利益率" value={`${margin}%`} />
       </section>
