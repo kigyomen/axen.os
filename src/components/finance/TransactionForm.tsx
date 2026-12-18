@@ -10,6 +10,7 @@ import {
 } from "@/lib/supabase/finance-actions";
 import { CategoryPicker } from "@/components/ui/CategoryPicker";
 import { EXPENSE_CATEGORY_SUGGESTIONS, SALE_CATEGORY_SUGGESTIONS } from "@/lib/finance-categories";
+import { tokyoTodayKey } from "@/lib/streak";
 import { SimpleCalculator } from "./SimpleCalculator";
 import type { FinanceEntry } from "./FinanceClient";
 
@@ -21,8 +22,9 @@ const fieldClass =
 /** 金額欄の入力補助。「単価×数量」と「電卓」は同時に開かず、片方だけ表示する。 */
 type AmountAid = "none" | "unitPrice" | "calculator";
 
+/** 入力フォームの最初の日付。日本時間(Asia/Tokyo)の今日にする。 */
 function today() {
-  return new Date().toISOString().slice(0, 10);
+  return tokyoTodayKey();
 }
 
 export function TransactionForm({

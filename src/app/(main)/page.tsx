@@ -14,6 +14,7 @@ import { priorityTone } from "@/lib/task-priority";
 import { getDashboardData } from "@/lib/supabase/dashboard";
 import { getCurrentProfile } from "@/lib/supabase/profile";
 import { getStreak } from "@/lib/supabase/streak";
+import { tokyoTodayKey } from "@/lib/streak";
 import { calcBusinessSummary, calcGoalProgress } from "@/lib/supabase/finance";
 import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
 import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
@@ -58,7 +59,8 @@ export default async function DashboardPage() {
   );
   const maxFlow = Math.max(salesTotal, expensesTotal, 1);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  // 「今日」は日本時間(Asia/Tokyo)で決める(世界標準時だと0時〜9時が前日扱いになる)。
+  const todayStr = tokyoTodayKey();
   const todayTasks = openTasks.filter((t) => t.due_date === todayStr);
   const displayTasks = (todayTasks.length > 0 ? todayTasks : openTasks).slice(0, 3);
 
