@@ -22,6 +22,15 @@ export function toTokyoDateKey(value: string | Date): string | null {
   return new Date(ms + TOKYO_OFFSET_MS).toISOString().slice(0, 10);
 }
 
+/**
+ * 日本時間(Asia/Tokyo)の「今日」の日付("YYYY-MM-DD")を返す。
+ * new Date().toISOString() は世界標準時の日付になり、日本時間の0時〜9時は
+ * 「昨日」になってしまうため、今日の日付が必要な場面ではこちらを使う。
+ */
+export function tokyoTodayKey(now: Date = new Date()): string {
+  return toTokyoDateKey(now) ?? new Date().toISOString().slice(0, 10);
+}
+
 /** 日付キー("YYYY-MM-DD")を days 日ずらす。 */
 function shiftDateKey(key: string, days: number): string {
   return new Date(Date.parse(`${key}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);

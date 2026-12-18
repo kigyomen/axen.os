@@ -82,8 +82,9 @@ export function FinanceClient({ sales, expenses }: { sales: Sale[]; expenses: Ex
 
   return (
     <div className="flex flex-col gap-8">
+      {/* 幅が狭い画面では説明文を折り返し、右のボタンが画面からはみ出さないようにする */}
       <section className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-sm text-muted-foreground">売上・経費を記録します。</p>
+        <p className="min-w-0 text-sm text-muted-foreground">売上・経費を記録します。</p>
         <div className="flex shrink-0 items-center gap-2">
           <a
             href={EXPORT_URL}
@@ -117,8 +118,9 @@ export function FinanceClient({ sales, expenses }: { sales: Sale[]; expenses: Ex
         <StatCard
           label="利益"
           value={formatYen(profit)}
-          delta={profit >= 0 ? "黒字" : "赤字"}
-          deltaTone={profit >= 0 ? "good" : "critical"}
+          // 利益が0円のときは黒字でも赤字でもないため、ラベルを出さない
+          delta={profit > 0 ? "黒字" : profit < 0 ? "赤字" : undefined}
+          deltaTone={profit > 0 ? "good" : "critical"}
         />
         <StatCard label="利益率" value={`${margin}%`} />
       </section>

@@ -13,7 +13,9 @@ import { stageLabel, stageTone } from "@/lib/idea-stage";
 import { priorityTone } from "@/lib/task-priority";
 import { getDashboardData } from "@/lib/supabase/dashboard";
 import { getCurrentProfile } from "@/lib/supabase/profile";
+import { getCurrentUser } from "@/lib/supabase/get-current-user";
 import { getStreak } from "@/lib/supabase/streak";
+import { toTokyoDateKey, tokyoTodayKey } from "@/lib/streak";
 import { calcBusinessSummary, calcGoalProgress } from "@/lib/supabase/finance";
 import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
 import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
@@ -33,11 +35,17 @@ export default async function DashboardPage() {
   // 連続記録(ストリーク)はユーザー全体で1つの記録のため、事業ごとのデータとは別に読み込む。
   // 読み込みに失敗した場合はnullになり、連続記録の表示だけを出さない。
   // あいさつの名前は(main)/layout.tsxで読み込み済みのプロフィールを使う(cache()で再取得なし)。
-  const [data, streak, profile] = await Promise.all([
+  // ログインユーザー(アカウント作成日時を含む)もlayout.tsxで取得済みのため、cache()で再取得なし。
+  const [data, streak, profile, user] = await Promise.all([
     getDashboardData(),
     getStreak(),
     getCurrentProfile(),
+    getCurrentUser(),
   ]);
+  // アカウントを作った日(日本時間)だけ「ようこそ」、それ以外の日は「おかえり」にする。
+  // 作成日時が取れない場合は今まで通り「おかえり」。
+  const createdKey = user?.created_at ? toTokyoDateKey(user.created_at) : null;
+  const isFirstDay = createdKey !== null && createdKey === tokyoTodayKey();
 
   if (!data) {
     return (
@@ -58,7 +66,8 @@ export default async function DashboardPage() {
   );
   const maxFlow = Math.max(salesTotal, expensesTotal, 1);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  // 「今日」は日本時間(Asia/Tokyo)で決める(世界標準時だと0時〜9時が前日扱いになる)。
+  const todayStr = tokyoTodayKey();
   const todayTasks = openTasks.filter((t) => t.due_date === todayStr);
   const displayTasks = (todayTasks.length > 0 ? todayTasks : openTasks).slice(0, 3);
 
@@ -93,7 +102,7 @@ export default async function DashboardPage() {
   return (
     <div className="flex flex-col gap-8">
       <section className="animate-fade-in-up flex flex-col gap-3">
-        <HomeGreeting displayName={profile?.display_name ?? null} />
+        <HomeGreeting displayName={profile?.display_name ?? null} isFirstDay={isFirstDay} />
         {streak ? <StreakCard streak={streak} /> : null}
       </section>
 
