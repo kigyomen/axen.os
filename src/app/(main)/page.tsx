@@ -12,6 +12,8 @@ import { stageLabel, stageTone } from "@/lib/idea-stage";
 import { priorityTone } from "@/lib/task-priority";
 import { getDashboardData } from "@/lib/supabase/dashboard";
 import { calcBusinessSummary, calcGoalProgress } from "@/lib/supabase/finance";
+import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
 
 interface RecentTransaction {
   id: string;
@@ -163,9 +165,11 @@ export default async function DashboardPage() {
             </Card>
           ))}
           {displayTasks.length === 0 ? (
-            <Card variant="secondary" className="text-sm text-muted-foreground">
-              未完了のタスクはありません。
-            </Card>
+            <MascotEmptyState
+              size="compact"
+              message={MASCOT_EMPTY_LINES.homeTasks}
+              action={{ label: "タスクを作る", href: "/tasks" }}
+            />
           ) : null}
         </div>
       </section>
@@ -188,9 +192,11 @@ export default async function DashboardPage() {
             </Card>
           ))}
           {topIdeas.length === 0 ? (
-            <Card variant="secondary" className="text-sm text-muted-foreground">
-              まだビジネスアイデアが登録されていません。
-            </Card>
+            <MascotEmptyState
+              size="compact"
+              message={MASCOT_EMPTY_LINES.homeIdeas}
+              action={{ label: "アイデアを書く", href: "/ideas" }}
+            />
           ) : null}
         </div>
       </section>
@@ -253,9 +259,11 @@ export default async function DashboardPage() {
             );
           })}
           {recentTransactions.length === 0 ? (
-            <Card variant="secondary" className="text-sm text-muted-foreground">
-              まだ売上・経費が登録されていません。
-            </Card>
+            <MascotEmptyState
+              size="compact"
+              message={MASCOT_EMPTY_LINES.homeTransactions}
+              action={{ label: "取引を記録する", href: "/finance" }}
+            />
           ) : null}
         </div>
       </section>
@@ -276,9 +284,11 @@ export default async function DashboardPage() {
             ) : null}
           </Card>
         ) : (
-          <Card variant="secondary" className="text-sm text-muted-foreground">
-            進行中の目標はまだ設定されていません。
-          </Card>
+          <MascotEmptyState
+            size="compact"
+            message={MASCOT_EMPTY_LINES.homeGoals}
+            action={{ label: "目標を決める", href: "/goals" }}
+          />
         )}
       </section>
     </div>

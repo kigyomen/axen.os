@@ -1,6 +1,6 @@
 "use client";
 
-import { Lightbulb, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Bar } from "@/components/ui/Bar";
@@ -10,6 +10,8 @@ import { stageLabel, stageTone } from "@/lib/idea-stage";
 import type { BusinessIdea, IdeaStage } from "@/lib/supabase/types";
 import { IdeaForm } from "./IdeaForm";
 import { DeleteIdeaModal } from "./DeleteIdeaModal";
+import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
 
 const filters: { value: IdeaStage | "all"; label: string }[] = [
   { value: "all", label: "すべて" },
@@ -35,23 +37,10 @@ export function IdeasClient({ ideas }: { ideas: BusinessIdea[] }) {
   if (ideas.length === 0) {
     return (
       <>
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-16 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
-            <Lightbulb className="h-6 w-6 text-muted-foreground" aria-hidden />
-          </div>
-          <p className="text-sm font-semibold text-foreground">まだアイデアがありません</p>
-          <p className="text-sm text-muted-foreground">
-            最初のビジネスアイデアを追加してみよう。
-          </p>
-          <button
-            type="button"
-            onClick={() => setModal({ type: "create" })}
-            className="mt-2 flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden />
-            アイデアを追加
-          </button>
-        </div>
+        <MascotEmptyState
+          message={MASCOT_EMPTY_LINES.ideas}
+          action={{ label: "アイデアを追加", onClick: () => setModal({ type: "create" }) }}
+        />
 
         {modal?.type === "create" ? (
           <Modal title="アイデアを追加" onClose={() => setModal(null)}>

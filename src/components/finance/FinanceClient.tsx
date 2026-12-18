@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownRight, ArrowUpRight, Download, Plus, Pencil, Trash2, Wallet } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Download, Plus, Pencil, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { Bar } from "@/components/ui/Bar";
@@ -15,6 +15,8 @@ import { shareDownloadNatively } from "@/lib/capacitor/native-file-share";
 import type { Expense, Sale } from "@/lib/supabase/types";
 import { TransactionForm } from "./TransactionForm";
 import { DeleteTransactionModal } from "./DeleteTransactionModal";
+import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
 
 const EXPORT_URL = "/api/finance/export";
 
@@ -205,25 +207,10 @@ export function FinanceClient({ sales, expenses }: { sales: Sale[]; expenses: Ex
             );
           })}
           {entries.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-16 text-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
-                <Wallet className="h-6 w-6 text-muted-foreground" aria-hidden />
-              </div>
-              <p className="text-sm font-semibold text-foreground">
-                まだ売上・経費が登録されていません
-              </p>
-              <p className="text-sm text-muted-foreground">
-                最初の取引を記録してみよう。
-              </p>
-              <button
-                type="button"
-                onClick={() => setModal({ type: "create" })}
-                className="mt-2 flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden />
-                取引を追加
-              </button>
-            </div>
+            <MascotEmptyState
+              message={MASCOT_EMPTY_LINES.finance}
+              action={{ label: "取引を追加", onClick: () => setModal({ type: "create" }) }}
+            />
           ) : null}
         </div>
       </section>

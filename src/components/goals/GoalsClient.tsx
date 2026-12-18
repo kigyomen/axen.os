@@ -1,6 +1,6 @@
 "use client";
 
-import { Minus, Plus, Pencil, Target, Trash2 } from "lucide-react";
+import { Minus, Plus, Pencil, Trash2 } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -20,6 +20,8 @@ import { adjustGoalCurrentValue } from "@/lib/supabase/goal-actions";
 import type { Goal } from "@/lib/supabase/types";
 import { GoalForm } from "./GoalForm";
 import { DeleteGoalModal } from "./DeleteGoalModal";
+import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
 
 type ModalState =
   | { type: "create" }
@@ -54,23 +56,10 @@ export function GoalsClient({ goals }: { goals: Goal[] }) {
   if (goals.length === 0) {
     return (
       <>
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-surface px-6 py-16 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-muted">
-            <Target className="h-6 w-6 text-muted-foreground" aria-hidden />
-          </div>
-          <p className="text-sm font-semibold text-foreground">まだ目標がありません</p>
-          <p className="text-sm text-muted-foreground">
-            最初の目標を設定してみよう。
-          </p>
-          <button
-            type="button"
-            onClick={() => setModal({ type: "create" })}
-            className="mt-2 flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden />
-            目標を追加
-          </button>
-        </div>
+        <MascotEmptyState
+          message={MASCOT_EMPTY_LINES.goals}
+          action={{ label: "目標を追加", onClick: () => setModal({ type: "create" }) }}
+        />
 
         {modal?.type === "create" ? (
           <Modal title="目標を追加" onClose={() => setModal(null)}>
