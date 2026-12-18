@@ -14,7 +14,7 @@ type MascotEmptyStateAction =
  * - size="compact": ホームの各セクション用(1画面に複数並ぶため小さめ)
  * - action.onClick: その場で追加フォームを開く / action.href: 別の画面へ移動する
  *
- * 吹き出しはホームのあいさつ(MascotGreeting)と同じく、ダークモードでも白地のまま。
+ * 吹き出しはホームの連続記録カード(StreakCard)と同じく、ダークモードでも白地のまま。
  * 文字色はテーマに関係なく濃い紺(#16213e)・青(#2456e8)で固定する。
  */
 export function MascotEmptyState({
