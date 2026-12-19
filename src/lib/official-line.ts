@@ -26,3 +26,6 @@ export const OFFICIAL_LINE_DISMISSED_KEY = "kigyoshiyo-official-line-dismissed";
 export function shouldShowOfficialLineCard(totalActions: number, url: string = OFFICIAL_LINE_URL): boolean {
   return hasOfficialLine(url) && totalActions >= OFFICIAL_LINE_MIN_ACTIONS;
 }
+
+/** ホームの一番下に常に出す、小さな文字リンクの文言 */
+export const OFFICIAL_LINE_FOOTER_TEXT = "公式LINEで要望・困りごとを送る";
