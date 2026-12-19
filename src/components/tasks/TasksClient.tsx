@@ -27,6 +27,19 @@ type ModalState =
  * 優先度を最優先の軸として追加する(クライアント側でのみ並べ替え、
  * 取得クエリ・business_id分離には手を加えない)。
  */
+/** 完了にしたときの動きの長さ(globals.cssのtask-complete系アニメーションと合わせる) */
+const TASK_COMPLETE_ANIMATION_MS = 550;
+
+/** 完了にしたとき、チェックのまわりにはじける粒(位置と色) */
+const CONFETTI = [
+  { x: "0px", y: "-17px", color: "#4ade80" },
+  { x: "15px", y: "-9px", color: "#facc15" },
+  { x: "15px", y: "9px", color: "#2456e8" },
+  { x: "0px", y: "17px", color: "#f472b6" },
+  { x: "-15px", y: "9px", color: "#38bdf8" },
+  { x: "-15px", y: "-9px", color: "#a78bfa" },
+];
+
 function compareOpenTasks(a: Task, b: Task): number {
   const priorityDiff = priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority);
   if (priorityDiff !== 0) return priorityDiff;
@@ -64,8 +77,28 @@ export function TasksClient({ tasks }: { tasks: Task[] }) {
       ),
   );
 
-  const openTasks = optimisticTasks.filter((t) => !t.done).sort(compareOpenTasks);
-  const doneTasks = optimisticTasks.filter((t) => t.done);
+  // 完了にした直後のタスク(お祝いの動きの最中)。動きが終わるまでは元の場所に残し、
+  // その後「完了済み」へ移す。押したタスク以外の操作は待たせない。
+  const [celebratingIds, setCelebratingIds] = useState<ReadonlySet<string>>(() => new Set());
+  const handleCompleted = useCallback((taskId: string) => {
+    // 端末で「視差効果を減らす」がオンなら、動きなしで完了表示だけにする
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setCelebratingIds((prev) => new Set(prev).add(taskId));
+    window.setTimeout(() => {
+      setCelebratingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(taskId);
+        return next;
+      });
+    }, TASK_COMPLETE_ANIMATION_MS);
+  }, []);
+  const isCelebrating = (t: Task) => t.done && celebratingIds.has(t.id);
+
+  const openTasks = optimisticTasks
+    .filter((t) => !t.done || isCelebrating(t))
+    .sort(compareOpenTasks);
+  const openCount = optimisticTasks.filter((t) => !t.done).length;
+  const doneTasks = optimisticTasks.filter((t) => t.done && !isCelebrating(t));
 
   // 優先度ごとにグループ化する(未完了のみ。完了済みは通常のリストのまま)。
   const openByPriority = priorityOrder
@@ -111,7 +144,7 @@ export function TasksClient({ tasks }: { tasks: Task[] }) {
 
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">
-          未完了 ({openTasks.length})
+          未完了 ({openCount})
         </h2>
         {openTasks.length === 0 ? (
           <Card className="text-sm text-muted-foreground">
@@ -141,6 +174,8 @@ export function TasksClient({ tasks }: { tasks: Task[] }) {
                     <TaskRow
                       key={task.id}
                       task={task}
+                      celebrating={isCelebrating(task)}
+                      onCompleted={handleCompleted}
                       applyOptimisticToggle={applyOptimisticToggle}
                       onEdit={() => setModal({ type: "edit", task })}
                       onDelete={() => setModal({ type: "delete", task })}
@@ -163,6 +198,8 @@ export function TasksClient({ tasks }: { tasks: Task[] }) {
               <TaskRow
                 key={task.id}
                 task={task}
+                celebrating={false}
+                onCompleted={handleCompleted}
                 applyOptimisticToggle={applyOptimisticToggle}
                 onEdit={() => setModal({ type: "edit", task })}
                 onDelete={() => setModal({ type: "delete", task })}
@@ -194,11 +231,17 @@ export function TasksClient({ tasks }: { tasks: Task[] }) {
 
 function TaskRow({
   task,
+  celebrating,
+  onCompleted,
   applyOptimisticToggle,
   onEdit,
   onDelete,
 }: {
   task: Task;
+  /** 完了にした直後で、お祝いの動きを出している最中かどうか */
+  celebrating: boolean;
+  /** 未完了→完了にしたときだけ呼ぶ(未完了に戻すときは動きなし) */
+  onCompleted: (taskId: string) => void;
   applyOptimisticToggle: (patch: { taskId: string; done: boolean }) => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -211,6 +254,9 @@ function TaskRow({
   function handleToggle() {
     setToggleError(null);
     const nextDone = !task.done;
+    if (nextDone) {
+      onCompleted(task.id);
+    }
     startTransition(async () => {
       applyOptimisticToggle({ taskId: task.id, done: nextDone });
       const result = await toggleTaskDone(task.id, nextDone);
@@ -221,7 +267,9 @@ function TaskRow({
   }
 
   return (
-    <Card className={`flex items-start gap-3 py-3 ${task.done ? "opacity-60" : ""}`}>
+    <Card
+      className={`flex items-start gap-3 py-3 ${task.done && !celebrating ? "opacity-60" : ""}`}
+    >
       <button
         type="button"
         role="checkbox"
@@ -229,23 +277,54 @@ function TaskRow({
         aria-label={task.done ? `${task.title} を未完了にする` : `${task.title} を完了にする`}
         onClick={handleToggle}
         disabled={isPending}
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors disabled:opacity-60 ${
-          task.done
-            ? "border-green-400 bg-green-400/20"
-            : "border-border bg-transparent"
-        }`}
+        className={`relative mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+          celebrating ? "animate-task-check-pop" : "disabled:opacity-60"
+        } ${task.done ? "border-green-400 bg-green-400/20" : "border-border bg-transparent"}`}
       >
         {task.done ? (
-          <span className="h-2 w-2 rounded-sm bg-green-400" aria-hidden />
+          // チェックマーク。完了にした直後は線を描くように出す
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-green-500" aria-hidden>
+            <path
+              d="M3.5 8.5l3 3 6-7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pathLength={1}
+              className={celebrating ? "animate-task-check-draw" : undefined}
+            />
+          </svg>
         ) : null}
+        {celebrating
+          ? CONFETTI.map((c, i) => (
+              <span
+                key={i}
+                className="animate-task-confetti pointer-events-none absolute top-1/2 left-1/2 h-1.5 w-1.5 rounded-full"
+                style={
+                  {
+                    backgroundColor: c.color,
+                    "--confetti-x": c.x,
+                    "--confetti-y": c.y,
+                  } as React.CSSProperties
+                }
+                aria-hidden
+              />
+            ))
+          : null}
       </button>
       <div className="min-w-0 flex-1">
         <p
           className={`text-sm font-medium ${
-            task.done ? "text-muted-foreground line-through" : "text-foreground"
+            task.done
+              ? celebrating
+                ? "text-foreground"
+                : "text-muted-foreground line-through"
+              : "text-foreground"
           }`}
         >
-          {task.title}
+          {/* 完了にした直後は、取り消し線を左から引くように出す */}
+          <span className={celebrating ? "animate-task-strike" : undefined}>{task.title}</span>
         </p>
         {task.description ? (
           <p className="mt-0.5 text-xs text-muted-foreground">{task.description}</p>
