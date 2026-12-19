@@ -11,6 +11,8 @@ import { LogoutButton } from "@/components/settings/LogoutButton";
 import { NotificationSettingsForm } from "@/components/settings/NotificationSettingsForm";
 import { ProfileForm } from "@/components/settings/ProfileForm";
 import { ThemeToggle } from "@/components/settings/ThemeToggle";
+import { OfficialLineLink } from "@/components/line/OfficialLineLink";
+import { hasOfficialLine } from "@/lib/official-line";
 import { getCurrentUser } from "@/lib/supabase/get-current-user";
 import { getCurrentProfile } from "@/lib/supabase/profile";
 
@@ -139,6 +141,11 @@ export default async function SettingsPage({
           >
             サポート・お問い合わせ
           </Link>
+          {hasOfficialLine() ? (
+            <OfficialLineLink className="flex items-center gap-1.5 text-sm font-medium text-foreground transition-colors hover:underline">
+              公式LINE（要望・困りごと）
+            </OfficialLineLink>
+          ) : null}
           <Link
             href="/privacy"
             className="text-sm font-medium text-foreground transition-colors hover:underline"

@@ -66,6 +66,8 @@ async function fetchTimestamps(
 export interface StreakData extends StreakResult {
   /** 直近12週間の日ごとの行動回数(活動カレンダー用) */
   activity: ActivityDay[];
+  /** これまでの行動の合計回数(公式LINEの案内カードを出すかどうかに使う) */
+  totalActions: number;
 }
 
 /**
@@ -80,7 +82,11 @@ export async function getStreak(now: Date = new Date()): Promise<StreakData | nu
     const results = await Promise.all(SOURCES.map((source) => fetchTimestamps(supabase, source)));
     if (results.some((r) => r === null)) return null;
     const timestamps = results.flatMap((r) => r ?? []);
-    return { ...calcStreak(timestamps, now), activity: countActivityByDay(timestamps, now) };
+    return {
+      ...calcStreak(timestamps, now),
+      activity: countActivityByDay(timestamps, now),
+      totalActions: timestamps.length,
+    };
   } catch (err) {
     if (err && typeof err === "object" && "digest" in err) {
       throw err;
