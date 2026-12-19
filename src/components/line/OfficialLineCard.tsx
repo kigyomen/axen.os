@@ -1,35 +1,9 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
-import { useSyncExternalStore } from "react";
-import { OFFICIAL_LINE_DISMISSED_KEY, OFFICIAL_LINE_MESSAGE } from "@/lib/official-line";
+import { OFFICIAL_LINE_MESSAGE } from "@/lib/official-line";
 import { OfficialLineLink } from "./OfficialLineLink";
-
-/*
- * 「閉じた」ことは、この端末のlocalStorageにだけ覚えておく(データベースは使わない)。
- * 保存できない環境(プライベートモード等)では、そのページを開いているあいだだけ隠す。
- */
-const listeners = new Set<() => void>();
-let dismissedInMemory = false;
-
-function readDismissed(): boolean {
-  if (dismissedInMemory) return true;
-  try {
-    return window.localStorage.getItem(OFFICIAL_LINE_DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function dismiss() {
-  dismissedInMemory = true;
-  try {
-    window.localStorage.setItem(OFFICIAL_LINE_DISMISSED_KEY, "1");
-  } catch {
-    // 保存できなくても、このページを開いているあいだは隠す
-  }
-  listeners.forEach((listener) => listener());
-}
+import { dismissOfficialLineCard, useOfficialLineCardDismissed } from "./official-line-dismissed";
 
 /**
  * 「公式LINEを追加」を押したときも、閉じたときと同じく二度と出さない。
@@ -37,14 +11,7 @@ function dismiss() {
  * カードを隠すのはクリックの処理が終わった直後にする。
  */
 function dismissAfterOpen() {
-  window.setTimeout(dismiss, 0);
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
+  window.setTimeout(dismissOfficialLineCard, 0);
 }
 
 /**
@@ -52,8 +19,7 @@ function subscribe(listener: () => void) {
  * 一円坊の画像は付けない(ホームの一円坊は連続記録カードの1体だけ)。
  */
 export function OfficialLineCard() {
-  // サーバーでの表示時は「閉じた」扱いにして出さない(一瞬出てから消えるのを防ぐ)
-  const dismissed = useSyncExternalStore(subscribe, readDismissed, () => true);
+  const dismissed = useOfficialLineCardDismissed();
   if (dismissed) return null;
 
   return (
@@ -75,7 +41,7 @@ export function OfficialLineCard() {
       <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
-          onClick={dismiss}
+          onClick={dismissOfficialLineCard}
           className="rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground"
         >
           閉じる

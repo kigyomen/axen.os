@@ -10,7 +10,8 @@ import { StartGuideCard } from "@/components/home/StartGuideCard";
 import { StreakCard } from "@/components/home/StreakCard";
 import { QuoteCard } from "@/components/home/QuoteCard";
 import { OfficialLineCard } from "@/components/line/OfficialLineCard";
-import { shouldShowOfficialLineCard } from "@/lib/official-line";
+import { OfficialLineFooterLink } from "@/components/line/OfficialLineFooterLink";
+import { hasOfficialLine, shouldShowOfficialLineCard } from "@/lib/official-line";
 import { formatYen } from "@/lib/finance";
 import { stageLabel, stageTone } from "@/lib/idea-stage";
 import { priorityLabel, priorityTone } from "@/lib/task-priority";
@@ -102,6 +103,9 @@ export default async function DashboardPage() {
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, 4);
 
+  // 行動の合計が3回以上なら公式LINEの案内カードを出す(連続記録の読み込み結果を使い回す)
+  const lineCardEligible = streak ? shouldShowOfficialLineCard(streak.totalActions) : false;
+
   return (
     <div className="flex flex-col gap-8">
       <section className="animate-fade-in-up flex flex-col gap-3">
@@ -111,7 +115,7 @@ export default async function DashboardPage() {
       </section>
 
       {/* 行動の合計が3回以上になったら公式LINEを案内する(連続記録の読み込み結果を使い回す) */}
-      {streak && shouldShowOfficialLineCard(streak.totalActions) ? <OfficialLineCard /> : null}
+      {lineCardEligible ? <OfficialLineCard /> : null}
 
       <section className="animate-fade-in-up">
         <StartGuideCard />
@@ -318,6 +322,9 @@ export default async function DashboardPage() {
           />
         )}
       </section>
+
+      {/* 公式LINEへの小さな文字リンク(常に表示。上の案内カードが出ているあいだは出さない) */}
+      {hasOfficialLine() ? <OfficialLineFooterLink cardEligible={lineCardEligible} /> : null}
     </div>
   );
 }
