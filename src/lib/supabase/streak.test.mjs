@@ -58,8 +58,11 @@ test("1000件を超えても全件を読み込んで計算する", async () => {
     { created_at: jst("2026-12-17T10:00:00") },
     { created_at: jst("2026-12-18T10:00:00") },
   ];
-  const result = await getStreak(NOW);
+  const { activity, ...result } = await getStreak(NOW);
   assert.deepEqual(result, { current: 3, best: 3, status: "cleared" });
+  // 活動カレンダーも同じ読み込み結果から作る(期間外の11/1は入らない)
+  assert.equal(activity.length, 84);
+  assert.equal(activity.find((d) => d.date === "2026-12-18").count, 1);
   // salesは 0-999, 1000-1999, 2000-2999 の3回に分けて読んでいる
   const salesCalls = state.calls.filter((c) => c.table === "sales").map((c) => [c.from, c.to]);
   assert.deepEqual(salesCalls, [
@@ -74,7 +77,14 @@ test("4種類の行動をユーザー全体でまとめて数える", async () =
   state.rows.sales = [{ created_at: jst("2026-12-16T09:00:00") }];
   state.rows.expenses = [{ created_at: jst("2026-12-17T00:30:00") }];
   state.rows.business_ideas = [{ created_at: jst("2026-12-18T07:00:00") }];
-  assert.deepEqual(await getStreak(NOW), { current: 4, best: 4, status: "cleared" });
+  const { activity, ...result } = await getStreak(NOW);
+  assert.deepEqual(result, { current: 4, best: 4, status: "cleared" });
+  assert.deepEqual(
+    ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18"].map(
+      (date) => activity.find((d) => d.date === date).count,
+    ),
+    [1, 1, 1, 1],
+  );
 });
 
 test("どれか1つの読み込みに失敗したら、間違った日数を出さないようnullを返す", async () => {
@@ -84,5 +94,7 @@ test("どれか1つの読み込みに失敗したら、間違った日数を出�
 });
 
 test("記録が0件なら0日(none)", async () => {
-  assert.deepEqual(await getStreak(NOW), { current: 0, best: 0, status: "none" });
+  const { activity, ...result } = await getStreak(NOW);
+  assert.deepEqual(result, { current: 0, best: 0, status: "none" });
+  assert.ok(activity.every((d) => d.count === 0));
 });
