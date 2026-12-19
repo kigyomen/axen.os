@@ -10,7 +10,7 @@ import { StartGuideCard } from "@/components/home/StartGuideCard";
 import { StreakCard } from "@/components/home/StreakCard";
 import { formatYen } from "@/lib/finance";
 import { stageLabel, stageTone } from "@/lib/idea-stage";
-import { priorityTone } from "@/lib/task-priority";
+import { priorityLabel, priorityTone } from "@/lib/task-priority";
 import { getDashboardData } from "@/lib/supabase/dashboard";
 import { getCurrentProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/get-current-user";
@@ -181,7 +181,7 @@ export default async function DashboardPage() {
                 <p className="truncate text-sm font-medium text-foreground">{task.title}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">{task.category}</p>
               </div>
-              <Badge tone={priorityTone[task.priority]}>{task.priority}</Badge>
+              <Badge tone={priorityTone[task.priority]}>{priorityLabel[task.priority]}</Badge>
             </Card>
           ))}
           {displayTasks.length === 0 ? (
