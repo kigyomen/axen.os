@@ -3,14 +3,16 @@
 import { useActionState } from "react";
 import { createTask, updateTask, type TaskActionState } from "@/lib/supabase/task-actions";
 import { CategoryPicker } from "@/components/ui/CategoryPicker";
+import { MoreFields } from "@/components/ui/MoreFields";
 import { DEFAULT_TASK_CATEGORY, TASK_CATEGORY_SUGGESTIONS } from "@/lib/task-categories";
+import { priorityOrder, priorityShortLabel } from "@/lib/task-priority";
 import type { Task } from "@/lib/supabase/types";
 
-const PRIORITY_OPTIONS = [
-  { value: "HIGH", label: "HIGH" },
-  { value: "MEDIUM", label: "MEDIUM" },
-  { value: "LOW", label: "LOW" },
-];
+// 表示は日本語(高・中・低)、保存する値は今まで通りHIGH/MEDIUM/LOW。
+const PRIORITY_OPTIONS = priorityOrder.map((value) => ({
+  value,
+  label: priorityShortLabel[value],
+}));
 
 const initialState: TaskActionState = { error: null };
 
@@ -48,6 +50,10 @@ export function TaskForm({
     initialState,
   );
 
+  // 「詳しく入力」は、編集時(入力済みの詳細を隠さないため)と、
+  // AIコーチの提案などから説明・期限が入った状態で開いたときは最初から開いておく。
+  const detailsOpen = Boolean(task || initialValues?.description || initialValues?.dueDate);
+
   return (
     <form action={formAction} className="flex flex-col gap-4">
       {task ? <input type="hidden" name="taskId" value={task.id} /> : null}
@@ -68,64 +74,66 @@ export function TaskForm({
         />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="description" className="text-xs font-medium text-muted-foreground">
-          説明
-        </label>
-        <textarea
-          id="description"
-          name="description"
-          rows={3}
-          maxLength={500}
-          defaultValue={task?.description ?? initialValues?.description ?? ""}
-          className={fieldClass}
-          placeholder="詳細があれば"
-        />
-      </div>
+      <MoreFields defaultOpen={detailsOpen}>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="description" className="text-xs font-medium text-muted-foreground">
+            説明
+          </label>
+          <textarea
+            id="description"
+            name="description"
+            rows={3}
+            maxLength={500}
+            defaultValue={task?.description ?? initialValues?.description ?? ""}
+            className={fieldClass}
+            placeholder="詳細があれば"
+          />
+        </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="priority" className="text-xs font-medium text-muted-foreground">
-          優先度
-        </label>
-        <select
-          id="priority"
-          name="priority"
-          defaultValue={task?.priority ?? "MEDIUM"}
-          className={fieldClass}
-        >
-          {PRIORITY_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="priority" className="text-xs font-medium text-muted-foreground">
+            優先度
+          </label>
+          <select
+            id="priority"
+            name="priority"
+            defaultValue={task?.priority ?? "MEDIUM"}
+            className={fieldClass}
+          >
+            {PRIORITY_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="category" className="text-xs font-medium text-muted-foreground">
-          カテゴリー
-        </label>
-        <CategoryPicker
-          id="category"
-          name="category"
-          defaultValue={task?.category ?? DEFAULT_TASK_CATEGORY}
-          suggestions={TASK_CATEGORY_SUGGESTIONS}
-          placeholder="例：マーケティング"
-        />
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="category" className="text-xs font-medium text-muted-foreground">
+            カテゴリー
+          </label>
+          <CategoryPicker
+            id="category"
+            name="category"
+            defaultValue={task?.category ?? DEFAULT_TASK_CATEGORY}
+            suggestions={TASK_CATEGORY_SUGGESTIONS}
+            placeholder="例：マーケティング"
+          />
+        </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="dueDate" className="text-xs font-medium text-muted-foreground">
-          期限
-        </label>
-        <input
-          id="dueDate"
-          name="dueDate"
-          type="date"
-          defaultValue={task?.due_date ?? initialValues?.dueDate ?? ""}
-          className={fieldClass}
-        />
-      </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="dueDate" className="text-xs font-medium text-muted-foreground">
+            期限
+          </label>
+          <input
+            id="dueDate"
+            name="dueDate"
+            type="date"
+            defaultValue={task?.due_date ?? initialValues?.dueDate ?? ""}
+            className={fieldClass}
+          />
+        </div>
+      </MoreFields>
 
       {state.error ? (
         <p role="alert" className="text-sm text-red-400">
