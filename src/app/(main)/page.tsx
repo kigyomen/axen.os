@@ -8,6 +8,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { HomeGreeting } from "@/components/home/HomeGreeting";
 import { StartGuideCard } from "@/components/home/StartGuideCard";
 import { StreakCard } from "@/components/home/StreakCard";
+import { QuoteCard } from "@/components/home/QuoteCard";
 import { formatYen } from "@/lib/finance";
 import { stageLabel, stageTone } from "@/lib/idea-stage";
 import { priorityLabel, priorityTone } from "@/lib/task-priority";
@@ -104,6 +105,7 @@ export default async function DashboardPage() {
       <section className="animate-fade-in-up flex flex-col gap-3">
         <HomeGreeting displayName={profile?.display_name ?? null} isFirstDay={isFirstDay} />
         {streak ? <StreakCard streak={streak} /> : null}
+        <QuoteCard />
       </section>
 
       <section className="animate-fade-in-up">

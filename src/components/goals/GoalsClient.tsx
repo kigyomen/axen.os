@@ -13,14 +13,14 @@ import { Badge } from "@/components/ui/Badge";
 import { Bar } from "@/components/ui/Bar";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
-import { Toast } from "@/components/ui/Toast";
+import { MascotCheer } from "@/components/mascot/MascotCheer";
 import { getDisplayGoalStatus, goalStatusLabel, goalStatusTone, goalTypeLabel } from "@/lib/goal-status";
 import { calcGoalProgress } from "@/lib/supabase/finance";
 import { adjustGoalCurrentValue } from "@/lib/supabase/goal-actions";
 import type { Goal } from "@/lib/supabase/types";
 import { GoalForm } from "./GoalForm";
 import { DeleteGoalModal } from "./DeleteGoalModal";
-import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MASCOT_CHEER_LINES, MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
 import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
 
 type ModalState =
@@ -31,15 +31,15 @@ type ModalState =
 
 export function GoalsClient({ goals }: { goals: Goal[] }) {
   const [modal, setModal] = useState<ModalState>(null);
-  // 追加が完了したときの通知。keyを変えて、続けて追加したときも表示時間をやり直す。
+  // 追加が完了したときの1円坊の一言(保存に成功したときだけ出す)。keyを変えて、続けて追加したときも表示時間をやり直す。
   const [toast, setToast] = useState<{ key: number; message: string } | null>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const handleCreated = useCallback(() => {
     setModal(null);
-    setToast({ key: Date.now(), message: "ゴールを登録しました！" });
+    setToast({ key: Date.now(), message: MASCOT_CHEER_LINES.goal });
   }, []);
   const toastElement = toast ? (
-    <Toast key={toast.key} message={toast.message} onDismiss={dismissToast} />
+    <MascotCheer key={toast.key} message={toast.message} onDismiss={dismissToast} />
   ) : null;
 
   // 保存されているstatusではなく、自動達成判定込みの表示ステータスで

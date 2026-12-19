@@ -254,3 +254,37 @@ select:focus-visible {
     animation: none;
   }
 }
+
+/*
+ * 追加できたときの1円坊の一言(MascotCheer)。ふわっと出て、表示時間の最後に消える。
+ * 表示時間(1.8秒)はMascotCheer.tsxのCHEER_DURATION_MSと合わせる。
+ */
+@keyframes mascot-cheer {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  12% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-mascot-cheer {
+  animation: mascot-cheer 1800ms ease-out both;
+}
+
+/* 「視差効果を減らす」がオンなら動きなし(そのまま表示し、時間がたったら消える) */
+@media (prefers-reduced-motion: reduce) {
+  .animate-mascot-cheer {
+    animation: none;
+  }
+}

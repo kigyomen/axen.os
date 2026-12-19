@@ -5,14 +5,14 @@ import { useCallback, useOptimistic, useState, useTransition } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
-import { Toast } from "@/components/ui/Toast";
+import { MascotCheer } from "@/components/mascot/MascotCheer";
 import { priorityLabel, priorityOrder } from "@/lib/task-priority";
 import { calcDueUrgency, dueUrgencyLabel, dueUrgencyTone } from "@/lib/task-due";
 import { toggleTaskDone } from "@/lib/supabase/task-actions";
 import type { Task } from "@/lib/supabase/types";
 import { TaskForm } from "./TaskForm";
 import { DeleteTaskModal } from "./DeleteTaskModal";
-import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MASCOT_CHEER_LINES, MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
 import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
 
 type ModalState =
@@ -40,15 +40,15 @@ function compareOpenTasks(a: Task, b: Task): number {
 
 export function TasksClient({ tasks }: { tasks: Task[] }) {
   const [modal, setModal] = useState<ModalState>(null);
-  // 追加が完了したときの通知。keyを変えて、続けて追加したときも表示時間をやり直す。
+  // 追加が完了したときの1円坊の一言(保存に成功したときだけ出す)。keyを変えて、続けて追加したときも表示時間をやり直す。
   const [toast, setToast] = useState<{ key: number; message: string } | null>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const handleCreated = useCallback(() => {
     setModal(null);
-    setToast({ key: Date.now(), message: "タスクを追加しました！" });
+    setToast({ key: Date.now(), message: MASCOT_CHEER_LINES.task });
   }, []);
   const toastElement = toast ? (
-    <Toast key={toast.key} message={toast.message} onDismiss={dismissToast} />
+    <MascotCheer key={toast.key} message={toast.message} onDismiss={dismissToast} />
   ) : null;
   // チェックを押した瞬間にUIへ反映するための楽観的更新。サーバーへの保存が
   // 完了(revalidatePath)する前に完了状態を切り替える。保存が失敗した場合は
