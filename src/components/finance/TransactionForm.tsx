@@ -9,7 +9,12 @@ import {
   type TransactionKind,
 } from "@/lib/supabase/finance-actions";
 import { CategoryPicker } from "@/components/ui/CategoryPicker";
-import { EXPENSE_CATEGORY_SUGGESTIONS, SALE_CATEGORY_SUGGESTIONS } from "@/lib/finance-categories";
+import { MoreFields } from "@/components/ui/MoreFields";
+import {
+  DEFAULT_FINANCE_CATEGORY,
+  EXPENSE_CATEGORY_SUGGESTIONS,
+  SALE_CATEGORY_SUGGESTIONS,
+} from "@/lib/finance-categories";
 import { tokyoTodayKey } from "@/lib/streak";
 import { SimpleCalculator } from "./SimpleCalculator";
 import type { FinanceEntry } from "./FinanceClient";
@@ -41,6 +46,10 @@ export function TransactionForm({
   // 追加したときなどにフォームが作り直され、onDone()が呼ばれずモーダルが残ってしまうため。
   const [state, formAction, isPending] = useActionState(
     async (prevState: typeof initialState, formData: FormData) => {
+      // カテゴリーは必須ではない。未入力なら「その他」として保存する。
+      if (String(formData.get("category") ?? "").trim() === "") {
+        formData.set("category", DEFAULT_FINANCE_CATEGORY);
+      }
       const result = await action(prevState, formData);
       if (result.success) {
         onDone();
@@ -156,6 +165,44 @@ export function TransactionForm({
         </p>
       )}
 
+      {/* 入力の順番：売上／経費 → 金額 → 取引名 → 日付。そのほかは「詳しく入力」の中 */}
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <label htmlFor="amount" className="text-xs font-medium text-muted-foreground">
+            金額（円） <span className="text-red-400">*</span>
+          </label>
+          <button
+            type="button"
+            onClick={() => toggleAid("calculator")}
+            aria-pressed={aid === "calculator"}
+            aria-label="電卓を開く"
+            className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
+              aid === "calculator"
+                ? "border-primary bg-primary text-white"
+                : "border-border bg-surface-muted text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Calculator className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        </div>
+        <input
+          id="amount"
+          name="amount"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          step={1}
+          required
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          className={fieldClass}
+        />
+      </div>
+
+      {aid === "calculator" ? (
+        <SimpleCalculator onApply={handleCalculatorApply} onClose={() => setAid("none")} />
+      ) : null}
+
       <div className="flex flex-col gap-1.5">
         <label htmlFor="label" className="text-xs font-medium text-muted-foreground">
           取引名 <span className="text-red-400">*</span>
@@ -173,90 +220,52 @@ export function TransactionForm({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="category" className="text-xs font-medium text-muted-foreground">
-          カテゴリー <span className="text-red-400">*</span>
-        </label>
-        <CategoryPicker
-          id="category"
-          name="category"
-          defaultValue={category}
-          required
-          suggestions={isSale ? SALE_CATEGORY_SUGGESTIONS : EXPENSE_CATEGORY_SUGGESTIONS}
-          placeholder={isSale ? "例：商品売上" : "例：広告費"}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="partyName" className="text-xs font-medium text-muted-foreground">
-          {partyLabel}
+        <label htmlFor="date" className="text-xs font-medium text-muted-foreground">
+          日付 <span className="text-red-400">*</span>
         </label>
         <input
-          id="partyName"
-          name="partyName"
-          type="text"
-          maxLength={100}
-          defaultValue={partyName}
+          id="date"
+          name="date"
+          type="date"
+          required
+          defaultValue={date}
           className={fieldClass}
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      {/* 編集時は、入力済みの詳細(カテゴリー・顧客名など)を隠さないよう最初から開いておく */}
+      <MoreFields defaultOpen={Boolean(entry)}>
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <label htmlFor="amount" className="text-xs font-medium text-muted-foreground">
-              金額（円） <span className="text-red-400">*</span>
-            </label>
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => toggleAid("unitPrice")}
-                aria-pressed={aid === "unitPrice"}
-                className={`rounded-full border px-2 py-1 text-[11px] font-medium transition-colors ${
-                  aid === "unitPrice"
-                    ? "border-primary bg-primary text-white"
-                    : "border-border bg-surface-muted text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                単価×数量
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleAid("calculator")}
-                aria-pressed={aid === "calculator"}
-                aria-label="電卓を開く"
-                className={`flex h-6 w-6 items-center justify-center rounded-full border transition-colors ${
-                  aid === "calculator"
-                    ? "border-primary bg-primary text-white"
-                    : "border-border bg-surface-muted text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Calculator className="h-3.5 w-3.5" aria-hidden />
-              </button>
-            </div>
-          </div>
+          <label htmlFor="category" className="text-xs font-medium text-muted-foreground">
+            カテゴリー
+          </label>
+          <CategoryPicker
+            id="category"
+            name="category"
+            defaultValue={category}
+            suggestions={isSale ? SALE_CATEGORY_SUGGESTIONS : EXPENSE_CATEGORY_SUGGESTIONS}
+            placeholder={`未入力なら「${DEFAULT_FINANCE_CATEGORY}」になります`}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="partyName" className="text-xs font-medium text-muted-foreground">
+            {partyLabel}
+          </label>
           <input
-            id="amount"
-            name="amount"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            step={1}
-            required
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            id="partyName"
+            name="partyName"
+            type="text"
+            maxLength={100}
+            defaultValue={partyName}
             className={fieldClass}
           />
         </div>
 
         {isSale ? (
           aid === "unitPrice" ? (
-            <div className="flex flex-col gap-1.5">
-              <span className="text-xs font-medium text-muted-foreground">数量</span>
-              <p className={`${fieldClass} flex items-center text-muted-foreground`}>
-                下欄で入力してください
-              </p>
-              <input type="hidden" name="quantity" value={quantity} />
-            </div>
+            // 単価×数量で入力中は、下の欄の数量をそのまま保存する
+            <input type="hidden" name="quantity" value={quantity} />
           ) : (
             <div className="flex flex-col gap-1.5">
               <label htmlFor="quantity" className="text-xs font-medium text-muted-foreground">
@@ -274,84 +283,63 @@ export function TransactionForm({
               />
             </div>
           )
-        ) : (
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="date" className="text-xs font-medium text-muted-foreground">
-              日付 <span className="text-red-400">*</span>
-            </label>
-            <input
-              id="date"
-              name="date"
-              type="date"
-              required
-              defaultValue={date}
-              className={fieldClass}
-            />
-          </div>
-        )}
-      </div>
+        ) : null}
 
-      {aid === "unitPrice" ? (
-        <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-muted/60 p-3">
-          <p className="text-xs font-medium text-muted-foreground">単価 × 数量で入力</p>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="unitPrice" className="text-xs text-muted-foreground">
-                単価（円）
-              </label>
-              <input
-                id="unitPrice"
-                type="number"
-                inputMode="numeric"
-                min={0}
-                step={1}
-                value={unitPrice}
-                onChange={(e) => handleUnitPriceChange(e.target.value)}
-                className={fieldClass}
-              />
+        <button
+          type="button"
+          onClick={() => toggleAid("unitPrice")}
+          aria-pressed={aid === "unitPrice"}
+          className={`self-start rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+            aid === "unitPrice"
+              ? "border-primary bg-primary text-white"
+              : "border-border bg-surface-muted text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          単価×数量で金額を計算
+        </button>
+
+        {aid === "unitPrice" ? (
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-muted/60 p-3">
+            <p className="text-xs font-medium text-muted-foreground">単価 × 数量で入力</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="unitPrice" className="text-xs text-muted-foreground">
+                  単価（円）
+                </label>
+                <input
+                  id="unitPrice"
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  step={1}
+                  value={unitPrice}
+                  onChange={(e) => handleUnitPriceChange(e.target.value)}
+                  className={fieldClass}
+                />
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="unitPriceQuantity" className="text-xs text-muted-foreground">
+                  数量
+                </label>
+                <input
+                  id="unitPriceQuantity"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  step={1}
+                  value={quantity}
+                  onChange={(e) => handleUnitPriceQuantityChange(e.target.value)}
+                  className={fieldClass}
+                />
+              </div>
             </div>
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="unitPriceQuantity" className="text-xs text-muted-foreground">
-                数量
-              </label>
-              <input
-                id="unitPriceQuantity"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                step={1}
-                value={quantity}
-                onChange={(e) => handleUnitPriceQuantityChange(e.target.value)}
-                className={fieldClass}
-              />
-            </div>
+            <p className="text-xs text-muted-foreground">
+              合計金額: {unitPriceTotal !== null ? `${unitPriceTotal.toLocaleString("ja-JP")}円` : "―"}
+              （金額欄に自動反映されます）
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground">
-            合計金額: {unitPriceTotal !== null ? `${unitPriceTotal.toLocaleString("ja-JP")}円` : "―"}
-            （金額欄に自動反映されます）
-          </p>
-        </div>
-      ) : null}
-
-      {aid === "calculator" ? (
-        <SimpleCalculator onApply={handleCalculatorApply} onClose={() => setAid("none")} />
-      ) : null}
-
-      {isSale ? (
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="saleDate" className="text-xs font-medium text-muted-foreground">
-            日付 <span className="text-red-400">*</span>
-          </label>
-          <input
-            id="saleDate"
-            name="date"
-            type="date"
-            required
-            defaultValue={date}
-            className={fieldClass}
-          />
-        </div>
-      ) : null}
+        ) : null}
+      </MoreFields>
 
       {state.error ? (
         <p role="alert" className="text-sm text-red-400">

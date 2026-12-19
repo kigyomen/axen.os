@@ -20,3 +20,6 @@ export const EXPENSE_CATEGORY_SUGGESTIONS = [
   "ツール・サービス",
   "その他",
 ] as const;
+
+/** カテゴリーが未入力のまま保存したときに入れる値。 */
+export const DEFAULT_FINANCE_CATEGORY = "その他";
