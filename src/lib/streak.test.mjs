@@ -79,18 +79,18 @@ test("月をまたいでも連続として数え、未来の日時は数えな�
 });
 
 test("状態に合わせて1円坊のセリフを選び、{n}と{best}を置き換える", () => {
-  assert.equal(streakMessage({ current: 0, best: 0, status: "none" }), "今日の1個目、俺が見届けてやるよ。");
+  assert.equal(streakMessage({ current: 0, best: 0, status: "none" }), "今日の1個目、いっしょに始めよう。");
   assert.equal(
     streakMessage({ current: 4, best: 4, status: "pending" }),
-    "昨日まで4日連続。今日の分、まだだよ？",
+    "昨日まで4日連続。今日の1個、待ってるね。",
   );
-  assert.equal(streakMessage({ current: 6, best: 6, status: "cleared" }), "今日の分クリア。えらい、まじで。");
+  assert.equal(streakMessage({ current: 6, best: 6, status: "cleared" }), "今日の分クリア！いい感じ。");
   assert.equal(
     streakMessage({ current: 7, best: 7, status: "cleared" }),
-    '7日連続。もう"口だけ"とは言わせない。',
+    "7日連続！もう立派な習慣だね。",
   );
   assert.equal(
     streakMessage({ current: 0, best: 12, status: "broken" }),
-    "記録は途切れた。でも最高12日は消えない。また今日から。",
+    "記録はリセット。でも最高12日は消えないよ。また今日から。",
   );
 });
