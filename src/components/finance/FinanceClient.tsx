@@ -6,7 +6,7 @@ import { Capacitor } from "@capacitor/core";
 import { Bar } from "@/components/ui/Bar";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
-import { Toast } from "@/components/ui/Toast";
+import { MascotCheer } from "@/components/mascot/MascotCheer";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { formatYen } from "@/lib/finance";
@@ -15,7 +15,7 @@ import { shareDownloadNatively } from "@/lib/capacitor/native-file-share";
 import type { Expense, Sale } from "@/lib/supabase/types";
 import { TransactionForm } from "./TransactionForm";
 import { DeleteTransactionModal } from "./DeleteTransactionModal";
-import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MASCOT_CHEER_LINES, MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
 import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
 
 const EXPORT_URL = "/api/finance/export";
@@ -32,15 +32,15 @@ type ModalState =
 
 export function FinanceClient({ sales, expenses }: { sales: Sale[]; expenses: Expense[] }) {
   const [modal, setModal] = useState<ModalState>(null);
-  // 追加が完了したときの通知。keyを変えて、続けて追加したときも表示時間をやり直す。
+  // 追加が完了したときの1円坊の一言(保存に成功したときだけ出す)。keyを変えて、続けて追加したときも表示時間をやり直す。
   const [toast, setToast] = useState<{ key: number; message: string } | null>(null);
   const dismissToast = useCallback(() => setToast(null), []);
   const handleCreated = useCallback(() => {
     setModal(null);
-    setToast({ key: Date.now(), message: "取引を記録しました！" });
+    setToast({ key: Date.now(), message: MASCOT_CHEER_LINES.transaction });
   }, []);
   const toastElement = toast ? (
-    <Toast key={toast.key} message={toast.message} onDismiss={dismissToast} />
+    <MascotCheer key={toast.key} message={toast.message} onDismiss={dismissToast} />
   ) : null;
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { createIdea, updateIdea, type IdeaActionState } from "@/lib/supabase/idea-actions";
 import type { BusinessIdea } from "@/lib/supabase/types";
 
@@ -32,13 +32,19 @@ export function IdeaForm({
   initialValues?: IdeaFormInitialValues;
 }) {
   const action = idea ? updateIdea : createIdea;
-  const [state, formAction, isPending] = useActionState(action, initialState);
-
-  useEffect(() => {
-    if (state.success) {
-      onDone();
-    }
-  }, [state.success, onDone]);
+  // 保存に成功したら、その場でonDone()を呼ぶ(タスク・目標・取引のフォームと同じ方式)。
+  // 画面の再描画を待ってからuseEffectで呼ぶ方式だと、一覧が空の状態から最初の1件を
+  // 追加したときにフォームが作り直され、onDone()が呼ばれない(お祝いの一言も出ない)ため。
+  const [state, formAction, isPending] = useActionState(
+    async (prevState: typeof initialState, formData: FormData) => {
+      const result = await action(prevState, formData);
+      if (result.success) {
+        onDone();
+      }
+      return result;
+    },
+    initialState,
+  );
 
   return (
     <form action={formAction} className="flex flex-col gap-4">

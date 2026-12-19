@@ -53,3 +53,18 @@ export const MASCOT_STREAK_LINES = {
 
 /** 「clearedLong」のセリフに切り替わる連続日数 */
 export const MASCOT_STREAK_LONG_DAYS = 7;
+
+/**
+ * 追加(保存)できたときに、画面の下に小さく出る1円坊の一言。1〜2秒で消える。
+ * 保存に失敗したときは出ない。
+ */
+export const MASCOT_CHEER_LINES = {
+  // タスクを追加できたとき
+  task: "タスク追加できたね！1個ずつ進もう。",
+  // 目標を追加できたとき
+  goal: "目標が決まったね！いっしょに目指そう。",
+  // アイデアを追加できたとき
+  idea: "アイデアの種、ひとつ増えたね！",
+  // 売上・経費を記録できたとき
+  transaction: "記録できたね！1円ずつ積み上げよう。",
+} as const;

@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Bar } from "@/components/ui/Bar";
 import { Card } from "@/components/ui/Card";
@@ -10,8 +10,9 @@ import { stageLabel, stageTone } from "@/lib/idea-stage";
 import type { BusinessIdea, IdeaStage } from "@/lib/supabase/types";
 import { IdeaForm } from "./IdeaForm";
 import { DeleteIdeaModal } from "./DeleteIdeaModal";
-import { MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
+import { MASCOT_CHEER_LINES, MASCOT_EMPTY_LINES } from "@/lib/mascot-lines";
 import { MascotEmptyState } from "@/components/mascot/MascotEmptyState";
+import { MascotCheer } from "@/components/mascot/MascotCheer";
 
 const filters: { value: IdeaStage | "all"; label: string }[] = [
   { value: "all", label: "すべて" },
@@ -30,6 +31,18 @@ type ModalState =
 export function IdeasClient({ ideas }: { ideas: BusinessIdea[] }) {
   const [activeFilter, setActiveFilter] = useState<IdeaStage | "all">("all");
   const [modal, setModal] = useState<ModalState>(null);
+  // 追加が完了したときの1円坊の一言(保存に成功したときだけ出す)。
+  // keyを変えて、続けて追加したときも表示時間をやり直す。
+  const [cheerKey, setCheerKey] = useState<number | null>(null);
+  const dismissCheer = useCallback(() => setCheerKey(null), []);
+  const handleCreated = useCallback(() => {
+    setModal(null);
+    setCheerKey(Date.now());
+  }, []);
+  const cheerElement =
+    cheerKey !== null ? (
+      <MascotCheer key={cheerKey} message={MASCOT_CHEER_LINES.idea} onDismiss={dismissCheer} />
+    ) : null;
 
   const filteredIdeas =
     activeFilter === "all" ? ideas : ideas.filter((idea) => idea.stage === activeFilter);
@@ -44,9 +57,10 @@ export function IdeasClient({ ideas }: { ideas: BusinessIdea[] }) {
 
         {modal?.type === "create" ? (
           <Modal title="アイデアを追加" onClose={() => setModal(null)}>
-            <IdeaForm onDone={() => setModal(null)} />
+            <IdeaForm onDone={handleCreated} />
           </Modal>
         ) : null}
+        {cheerElement}
       </>
     );
   }
@@ -139,7 +153,7 @@ export function IdeasClient({ ideas }: { ideas: BusinessIdea[] }) {
 
       {modal?.type === "create" ? (
         <Modal title="アイデアを追加" onClose={() => setModal(null)}>
-          <IdeaForm onDone={() => setModal(null)} />
+          <IdeaForm onDone={handleCreated} />
         </Modal>
       ) : null}
 
@@ -152,6 +166,8 @@ export function IdeasClient({ ideas }: { ideas: BusinessIdea[] }) {
       {modal?.type === "delete" ? (
         <DeleteIdeaModal idea={modal.idea} onClose={() => setModal(null)} />
       ) : null}
+
+      {cheerElement}
     </div>
   );
 }
