@@ -5,7 +5,7 @@
  *   (例: "https://lin.ee/xxxxxxx" や "https://line.me/R/ti/p/@xxxxxxx")。
  *   空のままのあいだは、ホームの案内カードと設定画面のリンクは表示されません。
  */
-export const OFFICIAL_LINE_URL = "";
+export const OFFICIAL_LINE_URL = "https://lin.ee/8eIhjCg";
 
 /** 公式LINEのURLが設定されているか(https:// で始まるときだけ表示する) */
 export function hasOfficialLine(url: string = OFFICIAL_LINE_URL): boolean {

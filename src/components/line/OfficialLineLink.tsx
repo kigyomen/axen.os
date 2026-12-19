@@ -12,13 +12,22 @@ import { OFFICIAL_LINE_URL } from "@/lib/official-line";
  */
 export function OfficialLineLink({
   className,
+  onClick,
   children,
 }: {
   className?: string;
+  /** 押したときに追加でしたい処理(リンクはそのまま開く) */
+  onClick?: () => void;
   children: ReactNode;
 }) {
   return (
-    <a href={OFFICIAL_LINE_URL} target="_blank" rel="noopener noreferrer" className={className}>
+    <a
+      href={OFFICIAL_LINE_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onClick}
+      className={className}
+    >
       {children}
       <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden />
       <span className="sr-only">（LINEアプリで開きます）</span>
