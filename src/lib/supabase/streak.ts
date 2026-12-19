@@ -1,5 +1,5 @@
 import "server-only";
-import { calcStreak, type StreakResult } from "@/lib/streak";
+import { calcStreak, countActivityByDay, type ActivityDay, type StreakResult } from "@/lib/streak";
 import { createClient } from "./server";
 
 /**
@@ -62,20 +62,25 @@ async function fetchTimestamps(
   return null;
 }
 
+/** ホームの連続記録カードに出すデータ(連続日数+活動カレンダー) */
+export interface StreakData extends StreakResult {
+  /** 直近12週間の日ごとの行動回数(活動カレンダー用) */
+  activity: ActivityDay[];
+}
+
 /**
- * ホームに表示する連続記録を計算する。
+ * ホームに表示する連続記録と、活動カレンダー(日ごとの行動回数)を計算する。
+ * 活動カレンダーは連続記録と同じ読み込み結果を使い回すため、問い合わせは増えない。
  * どれか1つの表の読み込みに失敗した場合は、間違った日数を見せないようnullを返す
  * (呼び出し側は連続記録の表示を出さない)。
  */
-export async function getStreak(now: Date = new Date()): Promise<StreakResult | null> {
+export async function getStreak(now: Date = new Date()): Promise<StreakData | null> {
   try {
     const supabase = await createClient();
     const results = await Promise.all(SOURCES.map((source) => fetchTimestamps(supabase, source)));
     if (results.some((r) => r === null)) return null;
-    return calcStreak(
-      results.flatMap((r) => r ?? []),
-      now,
-    );
+    const timestamps = results.flatMap((r) => r ?? []);
+    return { ...calcStreak(timestamps, now), activity: countActivityByDay(timestamps, now) };
   } catch (err) {
     if (err && typeof err === "object" && "digest" in err) {
       throw err;

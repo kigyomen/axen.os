@@ -91,6 +91,57 @@ export function calcStreak(timestamps: Iterable<string | Date>, now: Date = new 
   return { current, best, status: start === today ? "cleared" : "pending" };
 }
 
+/** 活動カレンダーの1マス(1日分) */
+export interface ActivityDay {
+  /** 日本時間の日付("YYYY-MM-DD") */
+  date: string;
+  /** その日の行動の回数 */
+  count: number;
+  /** 今日より後の日(まだ来ていない日)ならtrue。マスを出さない */
+  future: boolean;
+}
+
+/** 活動カレンダーに出す週の数(直近12週間) */
+export const ACTIVITY_WEEKS = 12;
+
+/**
+ * 活動カレンダー用に、直近 weeks 週間の「日ごとの行動回数」を数える。
+ * - 数え方は連続記録と同じ行動の日時を使い、日本時間0時で区切る
+ * - 同じ日に何回行動しても、その回数をそのまま数える(連続記録と違い1日1回にまとめない)
+ * - 並び順は、週ごと(古い週→今週)に日曜→土曜。最後の週に今日が入る
+ * - 期間より前の行動と、未来の日時(端末の時計ずれ等)は数えない
+ */
+export function countActivityByDay(
+  timestamps: Iterable<string | Date>,
+  now: Date = new Date(),
+  weeks: number = ACTIVITY_WEEKS,
+): ActivityDay[] {
+  const today = tokyoTodayKey(now);
+  const dayOfWeek = new Date(`${today}T00:00:00Z`).getUTCDay(); // 0=日曜
+  const start = shiftDateKey(today, -dayOfWeek - (weeks - 1) * 7);
+
+  const counts = new Map<string, number>();
+  for (const value of timestamps) {
+    const key = toTokyoDateKey(value);
+    if (key && key >= start && key <= today) counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+
+  const days: ActivityDay[] = [];
+  for (let i = 0; i < weeks * 7; i++) {
+    const date = shiftDateKey(start, i);
+    days.push({ date, count: counts.get(date) ?? 0, future: date > today });
+  }
+  return days;
+}
+
+/** 1日の行動回数を、色の4段階(0:0回 / 1:1回 / 2:2〜3回 / 3:4回以上)に分ける。 */
+export function activityLevel(count: number): 0 | 1 | 2 | 3 {
+  if (count <= 0) return 0;
+  if (count === 1) return 1;
+  if (count <= 3) return 2;
+  return 3;
+}
+
 /**
  * 連続記録の状態に合わせて、1円坊のセリフ(src/lib/mascot-lines.ts)を選び、
  * {n}・{best} を実際の日数に置き換えて返す。
