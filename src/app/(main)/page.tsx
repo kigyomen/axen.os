@@ -9,6 +9,8 @@ import { HomeGreeting } from "@/components/home/HomeGreeting";
 import { StartGuideCard } from "@/components/home/StartGuideCard";
 import { StreakCard } from "@/components/home/StreakCard";
 import { QuoteCard } from "@/components/home/QuoteCard";
+import { OfficialLineCard } from "@/components/line/OfficialLineCard";
+import { shouldShowOfficialLineCard } from "@/lib/official-line";
 import { formatYen } from "@/lib/finance";
 import { stageLabel, stageTone } from "@/lib/idea-stage";
 import { priorityLabel, priorityTone } from "@/lib/task-priority";
@@ -107,6 +109,9 @@ export default async function DashboardPage() {
         {streak ? <StreakCard streak={streak} /> : null}
         <QuoteCard />
       </section>
+
+      {/* 行動の合計が3回以上になったら公式LINEを案内する(連続記録の読み込み結果を使い回す) */}
+      {streak && shouldShowOfficialLineCard(streak.totalActions) ? <OfficialLineCard /> : null}
 
       <section className="animate-fade-in-up">
         <StartGuideCard />
