@@ -5,18 +5,23 @@ import { ChevronLeft } from "lucide-react";
 import { Bar } from "@/components/ui/Bar";
 import { OptionCard } from "@/components/welcome/OnboardingWizard";
 import {
-  START_BLOCKER_OPTIONS,
-  START_STATE_OPTIONS,
-  START_WANT_OPTIONS,
-  suggestStartStateFromBusinessStage,
-  type StartBlocker,
-  type StartState,
-  type StartWant,
+  BUDGET_OPTIONS,
+  DECISION_OPTIONS,
+  isBusinessDecided,
+  PREFERENCE_OPTIONS,
+  STUCK_OPTIONS,
+  suggestDecisionFromBusinessStage,
+  WEEKLY_HOURS_OPTIONS,
+  type BusinessDecision,
+  type StartBudget,
+  type StuckPoint,
+  type WeeklyHours,
 } from "@/lib/start-guide";
+import type { SideBusinessType } from "@/lib/side-business-ideas";
 import type { BusinessStage } from "@/lib/supabase/types";
 import { StartGuideResult } from "./StartGuideResult";
 
-const TOTAL_QUESTIONS = 3;
+const TOTAL_QUESTIONS = 4;
 
 export function StartGuideWizard({
   businessStage,
@@ -26,22 +31,35 @@ export function StartGuideWizard({
   industry: string | null;
 }) {
   const [step, setStep] = useState(0);
-  const [state, setState] = useState<StartState | "">(
-    suggestStartStateFromBusinessStage(businessStage) ?? "",
+  // 事業の段階から自動で選んでおく(画面でいつでも変更できる)
+  const [decision, setDecision] = useState<BusinessDecision | "">(
+    suggestDecisionFromBusinessStage(businessStage) ?? "",
   );
-  const [want, setWant] = useState<StartWant | "">("");
-  const [wantOther, setWantOther] = useState("");
-  const [blocker, setBlocker] = useState<StartBlocker | "">("");
-  const [blockerOther, setBlockerOther] = useState("");
+  const [hours, setHours] = useState<WeeklyHours | "">("");
+  const [budget, setBudget] = useState<StartBudget | "">("");
+  const [stuck, setStuck] = useState<StuckPoint | null>(null);
+  const [preference, setPreference] = useState<SideBusinessType | null>(null);
+
+  const decided = decision !== "" && isBusinessDecided(decision);
+
+  /** Q1を変えたら、Q4の答えはリセットする(Q4の内容がQ1で変わるため) */
+  function handleDecisionChange(value: BusinessDecision) {
+    if (value === decision) return;
+    setDecision(value);
+    setStuck(null);
+    setPreference(null);
+  }
 
   function canProceed(): boolean {
     switch (step) {
       case 0:
-        return state !== "";
+        return decision !== "";
       case 1:
-        return want !== "" && (want !== "other" || wantOther.trim().length > 0);
+        return hours !== "";
       case 2:
-        return blocker !== "" && (blocker !== "other" || blockerOther.trim().length > 0);
+        return budget !== "";
+      case 3:
+        return decided ? stuck !== null : preference !== null;
       default:
         return true;
     }
@@ -56,15 +74,15 @@ export function StartGuideWizard({
     setStep((s) => Math.min(TOTAL_QUESTIONS, s + 1));
   }
 
-  if (step === TOTAL_QUESTIONS) {
+  if (step === TOTAL_QUESTIONS && decision !== "" && hours !== "" && budget !== "") {
     return (
       <StartGuideResult
         answers={{
-          state: state as StartState,
-          want: want as StartWant,
-          wantOther,
-          blocker: blocker as StartBlocker,
-          blockerOther,
+          decision,
+          hours,
+          budget,
+          stuck: decided ? stuck : null,
+          preference: decided ? null : preference,
         }}
         industry={industry}
         onRestart={() => setStep(0)}
@@ -86,69 +104,48 @@ export function StartGuideWizard({
 
       <div className="rounded-2xl border border-border bg-surface p-6">
         {step === 0 ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-base font-semibold text-foreground">今の状態は？</legend>
-            {START_STATE_OPTIONS.map((option) => (
-              <OptionCard
-                key={option.value}
-                label={option.label}
-                selected={state === option.value}
-                onClick={() => setState(option.value)}
-              />
-            ))}
-          </fieldset>
+          <QuestionOptions
+            legend="事業は決まってる？"
+            options={DECISION_OPTIONS}
+            value={decision}
+            onChange={handleDecisionChange}
+          />
         ) : null}
 
         {step === 1 ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-base font-semibold text-foreground">
-              どんなことをしたい？
-            </legend>
-            {START_WANT_OPTIONS.map((option) => (
-              <OptionCard
-                key={option.value}
-                label={option.label}
-                selected={want === option.value}
-                onClick={() => setWant(option.value)}
-              />
-            ))}
-            {want === "other" ? (
-              <input
-                type="text"
-                value={wantOther}
-                onChange={(e) => setWantOther(e.target.value)}
-                maxLength={100}
-                placeholder="やりたいことを入力してください"
-                className="rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            ) : null}
-          </fieldset>
+          <QuestionOptions
+            legend="週にどれくらい使える？"
+            options={WEEKLY_HOURS_OPTIONS}
+            value={hours}
+            onChange={setHours}
+          />
         ) : null}
 
         {step === 2 ? (
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1 text-base font-semibold text-foreground">
-              今、一番困っていることは？
-            </legend>
-            {START_BLOCKER_OPTIONS.map((option) => (
-              <OptionCard
-                key={option.value}
-                label={option.label}
-                selected={blocker === option.value}
-                onClick={() => setBlocker(option.value)}
-              />
-            ))}
-            {blocker === "other" ? (
-              <input
-                type="text"
-                value={blockerOther}
-                onChange={(e) => setBlockerOther(e.target.value)}
-                maxLength={100}
-                placeholder="困っていることを入力してください"
-                className="rounded-xl border border-border bg-surface-muted px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
-              />
-            ) : null}
-          </fieldset>
+          <QuestionOptions
+            legend="最初に使えるお金は？"
+            options={BUDGET_OPTIONS}
+            value={budget}
+            onChange={setBudget}
+          />
+        ) : null}
+
+        {step === 3 && decided ? (
+          <QuestionOptions
+            legend="今どこで止まってる？"
+            options={STUCK_OPTIONS}
+            value={stuck}
+            onChange={setStuck}
+          />
+        ) : null}
+
+        {step === 3 && !decided ? (
+          <QuestionOptions
+            legend="どれなら苦じゃない？"
+            options={PREFERENCE_OPTIONS}
+            value={preference}
+            onChange={setPreference}
+          />
         ) : null}
       </div>
 
@@ -173,5 +170,31 @@ export function StartGuideWizard({
         </button>
       </div>
     </div>
+  );
+}
+
+function QuestionOptions<T extends string>({
+  legend,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  options: { value: T; label: string }[];
+  value: T | "" | null;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 text-base font-semibold text-foreground">{legend}</legend>
+      {options.map((option) => (
+        <OptionCard
+          key={option.value}
+          label={option.label}
+          selected={value === option.value}
+          onClick={() => onChange(option.value)}
+        />
+      ))}
+    </fieldset>
   );
 }
