@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, RotateCcw, Sparkles } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
@@ -8,10 +8,13 @@ import { GoalForm } from "@/components/goals/GoalForm";
 import { quickAddTask } from "@/lib/supabase/task-actions";
 import {
   buildStartGuideAiPrompt,
+  getSideBusinessSuggestions,
   getStartGuideRecommendation,
+  isBusinessDecided,
   type StartGuideAnswers,
   type StartGuideStep,
 } from "@/lib/start-guide";
+import { SideBusinessSuggestions } from "./SideBusinessSuggestions";
 
 export function StartGuideResult({
   answers,
@@ -22,23 +25,16 @@ export function StartGuideResult({
   industry: string | null;
   onRestart: () => void;
 }) {
-  const recommendation = getStartGuideRecommendation(answers);
   const aiPrompt = buildStartGuideAiPrompt(answers, industry);
+  const decided = isBusinessDecided(answers.decision) && answers.stuck !== null;
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <div className="rounded-2xl border border-border bg-surface p-6">
-        <p className="text-xs font-medium text-muted-foreground">あなたが今やるべきこと</p>
-        <p className="mt-1.5 text-lg font-semibold leading-relaxed text-foreground">
-          {recommendation.headline}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        {recommendation.steps.map((step, index) => (
-          <StartGuideStepCard key={step.title} index={index} step={step} />
-        ))}
-      </div>
+      {decided && answers.stuck ? (
+        <RecommendationSteps stuck={answers.stuck} />
+      ) : (
+        <SideBusinessSuggestions ideas={getSideBusinessSuggestions(answers)} />
+      )}
 
       <div className="rounded-2xl border border-border bg-surface-muted/60 p-5">
         <div className="flex items-start gap-3">
@@ -73,18 +69,43 @@ export function StartGuideResult({
   );
 }
 
+function RecommendationSteps({ stuck }: { stuck: NonNullable<StartGuideAnswers["stuck"]> }) {
+  const recommendation = getStartGuideRecommendation(stuck);
+  return (
+    <>
+      <div className="rounded-2xl border border-border bg-surface p-6">
+        <p className="text-xs font-medium text-muted-foreground">あなたが今やるべきこと</p>
+        <p className="mt-1.5 text-lg font-semibold leading-relaxed text-foreground">
+          {recommendation.headline}
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {recommendation.steps.map((step, index) => (
+          <StartGuideStepCard key={step.title} index={index} step={step} />
+        ))}
+      </div>
+    </>
+  );
+}
+
 function StartGuideStepCard({ index, step }: { index: number; step: StartGuideStep }) {
   const [isPending, startTransition] = useTransition();
   const [added, setAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showGoalModal, setShowGoalModal] = useState(false);
   const [goalCreated, setGoalCreated] = useState(false);
+  // 連打で同じタスクが二重に追加されないよう、送信中は受け付けない
+  const submittingRef = useRef(false);
 
   function handleAddTask() {
+    if (submittingRef.current || added) return;
+    submittingRef.current = true;
     setError(null);
     startTransition(async () => {
       const result = await quickAddTask(step.taskTitle, step.taskCategory);
       if (result.error) {
+        submittingRef.current = false;
         setError(result.error);
         return;
       }
