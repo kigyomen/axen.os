@@ -218,6 +218,30 @@ workflows:
           fi
           grep -n 'TARGETED_DEVICE_FAMILY' "$PBXPROJ"
 
+      - name: Set app version (MARKETING_VERSION = 1.0.1)
+        script: |
+          set -euo pipefail
+          # cap add iosが生成するAppターゲットはDebug・Releaseとも
+          # MARKETING_VERSION = 1.0 のため、表示バージョンをここで書き換える
+          # (Info.plistのCFBundleShortVersionStringは$(MARKETING_VERSION)を参照)。
+          # App Storeで承認済みのバージョンより大きくする必要がある。
+          APP_VERSION="1.0.1"
+          PBXPROJ="mobile/ios/App/App.xcodeproj/project.pbxproj"
+          if [ ! -f "$PBXPROJ" ]; then
+            echo "error: $PBXPROJ が見つかりません(cap add iosのテンプレート構成が変わった可能性)" >&2
+            exit 1
+          fi
+          perl -pi -e "s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $APP_VERSION;/g" "$PBXPROJ"
+          if [ "$(grep -c "MARKETING_VERSION = $APP_VERSION;" "$PBXPROJ")" -lt 2 ]; then
+            echo "error: Debug・Release両方のMARKETING_VERSIONを $APP_VERSION にできません(cap add iosのテンプレート構成が変わった可能性)" >&2
+            exit 1
+          fi
+          if grep 'MARKETING_VERSION = ' "$PBXPROJ" | grep -vq "MARKETING_VERSION = $APP_VERSION;"; then
+            echo "error: $APP_VERSION 以外のMARKETING_VERSIONが残っています" >&2
+            exit 1
+          fi
+          grep -n 'MARKETING_VERSION' "$PBXPROJ"
+
       - name: Apply app icon (from mobile/assets/icon.png)
         script: |
           # ios-simulator-verifyの同名stepと同じ処理(詳細はそちらのコメント参照)。
