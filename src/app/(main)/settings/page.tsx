@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { AdBanner } from "@/components/capacitor/AdBanner";
+import { AdBanner, AdBannerSpacer } from "@/components/capacitor/AdBanner";
 import { ChangePasswordForm } from "@/components/settings/ChangePasswordForm";
 import { CoachConsentSettings } from "@/components/settings/CoachConsentSettings";
 import { DeleteAccountButton } from "@/components/settings/DeleteAccountButton";
@@ -154,6 +154,8 @@ export default async function SettingsPage({
           </Link>
         </Card>
       </section>
+
+      <AdBannerSpacer />
     </div>
   );
 }
