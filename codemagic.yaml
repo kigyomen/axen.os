@@ -218,14 +218,14 @@ workflows:
           fi
           grep -n 'TARGETED_DEVICE_FAMILY' "$PBXPROJ"
 
-      - name: Set app version (MARKETING_VERSION = 1.0.1)
+      - name: Set app version (MARKETING_VERSION = 1.0.2)
         script: |
           set -euo pipefail
           # cap add iosが生成するAppターゲットはDebug・Releaseとも
           # MARKETING_VERSION = 1.0 のため、表示バージョンをここで書き換える
           # (Info.plistのCFBundleShortVersionStringは$(MARKETING_VERSION)を参照)。
           # App Storeで承認済みのバージョンより大きくする必要がある。
-          APP_VERSION="1.0.1"
+          APP_VERSION="1.0.2"
           PBXPROJ="mobile/ios/App/App.xcodeproj/project.pbxproj"
           if [ ! -f "$PBXPROJ" ]; then
             echo "error: $PBXPROJ が見つかりません(cap add iosのテンプレート構成が変わった可能性)" >&2
