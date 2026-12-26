@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
 import { AdMob, BannerAdPluginEvents } from "@capacitor-community/admob";
 import { removeSettingsBannerAd, showSettingsBannerAd } from "@/lib/capacitor/admob";
@@ -106,4 +106,27 @@ export function AdBanner() {
       ))}
     </div>
   );
+}
+
+function subscribeNothing() {
+  return () => {};
+}
+
+/**
+ * 設定画面のいちばん下がバナーに隠れないようにするための余白。
+ * バナーは下のメニューの上(下から約80dp)に、高さ約50〜70dpで重なって表示されるため、
+ * アプリ(Capacitor)で開いたときだけ、その分の余白をページの最後に足す
+ * (親の gap-8 と合わせて約80px)。
+ * Web版(ブラウザ)では何も表示しない(見た目を変えない)。
+ */
+export function AdBannerSpacer() {
+  const isNative = useSyncExternalStore(
+    subscribeNothing,
+    () => Capacitor.isNativePlatform(),
+    () => false,
+  );
+  if (!isNative) {
+    return null;
+  }
+  return <div aria-hidden className="h-12 shrink-0" />;
 }
