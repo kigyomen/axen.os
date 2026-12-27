@@ -54,7 +54,7 @@ function resolveBannerAd(): { adId: string; isTesting: boolean } | null {
  * 別レイヤーのView)がBottomNavのタップ領域に重ならないようにするためのもので、
  * 全端末での完全な一致を保証するものではない(Android・iOS実機での確認を推奨)。
  */
-const BOTTOM_NAV_CLEARANCE_DP = 80;
+export const BOTTOM_NAV_CLEARANCE_DP = 80;
 
 let initializePromise: Promise<void> | null = null;
 
