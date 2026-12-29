@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "「起業しよ。」が取り扱う情報の種類と利用目的について説明します。",
 };
 
-const LAST_UPDATED = "2026年10月19日";
+const LAST_UPDATED = "2026年12月29日";
 
 function Section({
   title,
@@ -166,7 +166,7 @@ export default function PrivacyPolicyPage() {
 
       <Section title="5. Cookie等について">
         <p>
-          本アプリ（Web版）は、ログイン状態を維持するための認証用Cookieのみを使用しています。広告配信や行動追跡を目的としたCookieは使用していません。<PlatformText ios="iOS版">Android版・iOS版</PlatformText>においても、Cookieは同様にWebViewを通じて扱われるのみです。なお、<PlatformText ios="iOS版">Android版・iOS版</PlatformText>には、上記「4. 第三者への提供・委託」に記載したGoogle AdMobの広告用SDKが組み込まれています。
+          本アプリ（Web版）は、ログイン状態を維持するための認証用Cookieと、アプリの動作に必要なCookie（選択中の事業の記録、登録前に答えた質問の内容の一時保存。後者は最長1日で消えます）のみを使用しています。広告配信や行動追跡を目的としたCookieは使用していません。<PlatformText ios="iOS版">Android版・iOS版</PlatformText>においても、Cookieは同様にWebViewを通じて扱われるのみです。なお、<PlatformText ios="iOS版">Android版・iOS版</PlatformText>には、上記「4. 第三者への提供・委託」に記載したGoogle AdMobの広告用SDKが組み込まれています。
         </p>
       </Section>
 

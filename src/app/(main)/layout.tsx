@@ -35,7 +35,7 @@ export default async function MainLayout({ children }: LayoutProps<"/">) {
     <div className="flex flex-1">
       <NotificationScheduler />
       <Sidebar />
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <Header
           userEmail={user.email ?? null}
           displayName={profile?.display_name ?? null}
