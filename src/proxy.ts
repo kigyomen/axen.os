@@ -2,7 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
 /**
- * 認証必須のルート。未ログインの場合は /login へリダイレクトする。
+ * 認証必須のルート。未ログインの場合は /login へリダイレクトする
+ * (トップページ"/"だけは、初めての人がすぐ質問に答えられるよう /welcome へ送る)。
+ * /welcome は未ログインでも答えられるため、ここには含めない。
  */
 const PROTECTED_PATHS = [
   "/",
@@ -14,7 +16,6 @@ const PROTECTED_PATHS = [
   "/settings",
   "/businesses",
   "/onboarding",
-  "/welcome",
   "/update-password",
 ];
 
@@ -94,7 +95,7 @@ export async function proxy(request: NextRequest) {
 
   if (!user && isProtectedPath(pathname)) {
     const redirectUrl = request.nextUrl.clone();
-    redirectUrl.pathname = "/login";
+    redirectUrl.pathname = pathname === "/" ? "/welcome" : "/login";
     return copyCookies(response, NextResponse.redirect(redirectUrl));
   }
 

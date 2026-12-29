@@ -1,9 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { Check, ChevronLeft } from "lucide-react";
 import { Bar } from "@/components/ui/Bar";
-import { saveOnboardingProfile } from "@/lib/supabase/onboarding-actions";
+import { getFirstStep } from "@/lib/first-step";
+import type { OnboardingInput } from "@/lib/onboarding-input";
+import { saveOnboardingDraft, saveOnboardingProfile } from "@/lib/supabase/onboarding-actions";
 import {
   BUDGET_OPTIONS,
   CHALLENGE_OPTIONS,
@@ -106,18 +109,34 @@ export function OptionCard({
 const fieldClass =
   "rounded-xl border border-border bg-surface-muted px-4 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20";
 
-export function OnboardingWizard() {
-  const [stepId, setStepId] = useState<StepId>("intro");
-  const [startupStage, setStartupStage] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [businessOneLiner, setBusinessOneLiner] = useState("");
-  const [industrySelect, setIndustrySelect] = useState("");
-  const [industryOther, setIndustryOther] = useState("");
-  const [challenges, setChallenges] = useState<string[]>([]);
-  const [goalAmount, setGoalAmount] = useState("");
-  const [goalPeriodMonths, setGoalPeriodMonths] = useState("");
-  const [weeklyTime, setWeeklyTime] = useState("");
-  const [budgetRange, setBudgetRange] = useState("");
+/**
+ * isGuest: 未ログイン。最後に答えをCookieへ預けて新規登録へ進む(データベースには保存しない)。
+ * initialAnswers: 登録前に答えた内容。あれば、答え終わった画面から始める(戻って直せる)。
+ */
+export function OnboardingWizard({
+  isGuest,
+  initialAnswers,
+}: {
+  isGuest: boolean;
+  initialAnswers: OnboardingInput | null;
+}) {
+  const initialIndustry = initialAnswers?.businessIndustry ?? "";
+  const initialIndustryIsOther =
+    initialIndustry !== "" && !INDUSTRY_OPTIONS.includes(initialIndustry);
+
+  const [stepId, setStepId] = useState<StepId>(initialAnswers ? "done" : "intro");
+  const [startupStage, setStartupStage] = useState(initialAnswers?.startupStage ?? "");
+  const [businessName, setBusinessName] = useState(initialAnswers?.businessName ?? "");
+  const [businessOneLiner, setBusinessOneLiner] = useState(initialAnswers?.businessOneLiner ?? "");
+  const [industrySelect, setIndustrySelect] = useState(
+    initialIndustryIsOther ? OTHER_INDUSTRY_VALUE : initialIndustry,
+  );
+  const [industryOther, setIndustryOther] = useState(initialIndustryIsOther ? initialIndustry : "");
+  const [challenges, setChallenges] = useState<string[]>(initialAnswers?.challenges ?? []);
+  const [goalAmount, setGoalAmount] = useState(initialAnswers?.goalAmount ?? "");
+  const [goalPeriodMonths, setGoalPeriodMonths] = useState(initialAnswers?.goalPeriodMonths ?? "");
+  const [weeklyTime, setWeeklyTime] = useState(initialAnswers?.weeklyTime ?? "");
+  const [budgetRange, setBudgetRange] = useState(initialAnswers?.budgetRange ?? "");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -129,6 +148,7 @@ export function OnboardingWizard() {
     ? ["stage", "challenges", "goal", "time"]
     : ["stage", "business", "challenges", "goal", "time", "budget"];
   const countedIndex = countedSteps.indexOf(stepId);
+  const firstStep = getFirstStep(startupStage, challenges);
 
   function canProceed(): boolean {
     switch (stepId) {
@@ -178,7 +198,8 @@ export function OnboardingWizard() {
 
     if (stepId === "done") {
       startTransition(async () => {
-        const result = await saveOnboardingProfile({
+        const save = isGuest ? saveOnboardingDraft : saveOnboardingProfile;
+        const result = await save({
           startupStage,
           businessName,
           businessOneLiner,
@@ -189,7 +210,7 @@ export function OnboardingWizard() {
           goalAmount,
           goalPeriodMonths,
         });
-        // 成功時はsaveOnboardingProfile内でredirect("/")される。
+        // 成功時は保存処理の中で次の画面へ移動する(未ログインなら/signup、ログイン済みなら/)。
         // ここに到達するのはエラー時のみ。
         if (result.error) {
           setError(result.error);
@@ -207,7 +228,9 @@ export function OnboardingWizard() {
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span>
-              STEP {countedIndex + 1} / {countedSteps.length}
+              STEP {countedIndex + 1}
+              {/* 全部で何問かは最初の答えで変わるため、2問目から出す */}
+              {countedIndex > 0 ? ` / ${countedSteps.length}` : null}
             </span>
           </div>
           <Bar value={countedIndex + 1} max={countedSteps.length} />
@@ -221,7 +244,7 @@ export function OnboardingWizard() {
               起業しよ。へようこそ
             </p>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              いくつか質問に答えるだけで、あなた専用のAI起業コーチが始まります。
+              いくつか質問に答えると、あなたの「今日の一歩」が1つ決まります。
             </p>
           </div>
         ) : null}
@@ -422,10 +445,14 @@ export function OnboardingWizard() {
 
         {stepId === "done" ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <p className="text-xl font-semibold tracking-tight text-foreground">
-              {skipsBusinessAndBudget
-                ? "これからAIと一緒にアイデアを考えましょう。"
-                : "AIコーチがあなたの事業をサポートします。"}
+            <p className="text-sm font-semibold text-primary">あなたの今日の一歩</p>
+            <p className="text-xl font-semibold leading-relaxed tracking-tight text-foreground">
+              {firstStep.title}
+            </p>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {isGuest
+                ? "無料で登録すると、この一歩がホームに保存されます。"
+                : "この一歩をホームの一番上に置いておきます。"}
             </p>
           </div>
         ) : null}
@@ -456,14 +483,31 @@ export function OnboardingWizard() {
           className="flex-1 rounded-xl bg-primary py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {isPending
-            ? "作成中…"
+            ? isGuest
+              ? "準備中…"
+              : "作成中…"
             : stepId === "intro"
               ? "始める"
               : stepId === "done"
-                ? "AIコーチを始める"
+                ? isGuest
+                  ? "無料で登録して保存する"
+                  : "この一歩から始める"
                 : "次へ"}
         </button>
       </div>
+
+      {isGuest && (stepId === "intro" || stepId === "done") ? (
+        <div className="flex flex-col items-center gap-3 text-sm">
+          <Link href="/login" className="font-medium text-foreground hover:underline">
+            すでにアカウントをお持ちの方はログイン
+          </Link>
+          {stepId === "intro" ? (
+            <Link href="/preview" className="text-xs text-muted-foreground hover:underline">
+              できることを先に見る
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

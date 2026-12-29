@@ -2,38 +2,22 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { createClient } from "./server";
 import { getCurrentUser } from "./get-current-user";
 import { setCurrentBusinessCookie } from "./business";
 import { recalcLinkedGoals } from "./goal-sync";
+import type { StartupStage } from "../onboarding-options";
 import {
-  BUDGET_OPTIONS,
-  CHALLENGE_OPTIONS,
-  GOAL_PERIOD_OPTIONS,
-  MAX_GOAL_AMOUNT,
-  STARTUP_STAGE_OPTIONS,
-  WEEKLY_TIME_OPTIONS,
-  type StartupStage,
-} from "../onboarding-options";
+  encodeOnboardingDraft,
+  isOnboardingInput,
+  ONBOARDING_DRAFT_COOKIE,
+  ONBOARDING_DRAFT_MAX_AGE,
+  validateOnboardingInput,
+  type OnboardingInput,
+} from "../onboarding-input";
+import { getFirstStep } from "../first-step";
 import type { BusinessStage, OnboardingWeeklyTime } from "./types";
-
-export interface OnboardingInput {
-  startupStage: string;
-  businessName: string;
-  businessOneLiner: string;
-  businessIndustry: string;
-  challenges: string[];
-  weeklyTime: string;
-  budgetRange: string;
-  goalAmount: string;
-  goalPeriodMonths: string;
-}
-
-const STARTUP_STAGE_VALUES = STARTUP_STAGE_OPTIONS.map((o) => o.value);
-const WEEKLY_TIME_VALUES = WEEKLY_TIME_OPTIONS.map((o) => o.value);
-const CHALLENGE_VALUES: readonly string[] = CHALLENGE_OPTIONS;
-const BUDGET_VALUES: readonly string[] = BUDGET_OPTIONS;
-const GOAL_PERIOD_VALUES = GOAL_PERIOD_OPTIONS.map((o) => o.value);
 
 /** 事業ステージへのマッピング。「まだアイデアがない」「アイデアがある」は
  * どちらもbusinesses.stage='idea'として保存する(区別はprofiles.needs_idea_helpで行う)。
@@ -49,51 +33,37 @@ const STAGE_BY_STARTUP_STAGE: Record<StartupStage, BusinessStage> = {
   revenue: "operating",
 };
 
-const MAX_NAME_LENGTH = 100;
-const MAX_ONE_LINER_LENGTH = 200;
-const MAX_INDUSTRY_LENGTH = 50;
-
-function validateOnboardingInput(input: OnboardingInput): string | null {
-  if (!STARTUP_STAGE_VALUES.includes(input.startupStage as StartupStage)) {
-    return "「今の起業ステージ」を選択してください。";
-  }
-  if (input.businessName.length > MAX_NAME_LENGTH) {
-    return `事業名は${MAX_NAME_LENGTH}文字以内で入力してください。`;
-  }
-  if (input.businessOneLiner.length > MAX_ONE_LINER_LENGTH) {
-    return `事業内容は${MAX_ONE_LINER_LENGTH}文字以内で入力してください。`;
-  }
-  if (input.businessIndustry.length > MAX_INDUSTRY_LENGTH) {
-    return `業種は${MAX_INDUSTRY_LENGTH}文字以内で入力してください。`;
-  }
-  if (
-    input.challenges.length === 0 ||
-    !input.challenges.every((v) => CHALLENGE_VALUES.includes(v))
-  ) {
-    return "「今、一番の課題」を1つ以上選択してください。";
-  }
-  if (!WEEKLY_TIME_VALUES.includes(input.weeklyTime as OnboardingWeeklyTime)) {
-    return "「起業に使える時間」を選択してください。";
-  }
-  if (input.budgetRange && !BUDGET_VALUES.includes(input.budgetRange)) {
-    return "「初期予算」の選択内容が正しくありません。";
-  }
-  if (input.goalAmount) {
-    const amount = Number(input.goalAmount);
-    if (Number.isNaN(amount) || amount <= 0 || amount > MAX_GOAL_AMOUNT) {
-      return "売上目標は正しい金額を入力してください。";
-    }
-    if (!GOAL_PERIOD_VALUES.includes(input.goalPeriodMonths as (typeof GOAL_PERIOD_VALUES)[number])) {
-      return "売上目標の期間を選択してください。";
-    }
-  }
-  return null;
-}
-
 function addMonthsIsoDate(months: number): string {
   const d = new Date();
   d.setMonth(d.getMonth() + months);
   return d.toISOString().slice(0, 10);
+}
+
+/**
+ * ログイン前に答えた内容をCookieに預けて、新規登録へ進む。
+ * データベースには何も保存しない。登録・ログイン後の/welcomeがこのCookieを読み、
+ * 答え直さずに続きから始められるようにする。
+ */
+export async function saveOnboardingDraft(
+  input: OnboardingInput,
+): Promise<{ error: string | null }> {
+  if (!isOnboardingInput(input)) {
+    return { error: "回答を読み取れませんでした。もう一度お試しください。" };
+  }
+  const validationError = validateOnboardingInput(input);
+  if (validationError) {
+    return { error: validationError };
+  }
+
+  const store = await cookies();
+  store.set(ONBOARDING_DRAFT_COOKIE, encodeOnboardingDraft(input), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: ONBOARDING_DRAFT_MAX_AGE,
+  });
+  redirect("/signup");
 }
 
 /**
@@ -107,6 +77,7 @@ function addMonthsIsoDate(months: number): string {
  *   全てbusiness_idを前提とする既存設計のため、ここで確実に1件作っておく。
  * - goals: 売上目標が入力されていれば、business作成直後にrevenue型のgoalを
  *   1件作成する(既存のgoal-actions.tsのcreateGoalと同じテーブル・型を利用)。
+ * - tasks: 質問の最後に見せた「今日の一歩」を1件追加し、ホームの一番上に出す。
  *
  * user_idはクライアントから受け取らず、必ずgetCurrentUser()由来の値を使う。
  * 選択肢の妥当性はクライアント側の制御をバイパスされても安全なよう、
@@ -120,6 +91,9 @@ export async function saveOnboardingProfile(
     return { error: "ログインが必要です。" };
   }
 
+  if (!isOnboardingInput(input)) {
+    return { error: "回答を読み取れませんでした。もう一度お試しください。" };
+  }
   const validationError = validateOnboardingInput(input);
   if (validationError) {
     return { error: validationError };
@@ -177,6 +151,21 @@ export async function saveOnboardingProfile(
 
   await setCurrentBusinessCookie(business.id);
 
+  const firstStep = getFirstStep(startupStage, input.challenges);
+  const { error: taskError } = await supabase.from("tasks").insert({
+    business_id: business.id,
+    user_id: user.id,
+    title: firstStep.title,
+    description: null,
+    due_date: null,
+    priority: "MEDIUM",
+    category: firstStep.category,
+  });
+  if (taskError) {
+    // 目標と同じく、失敗しても初回設定は完了させる(ホームの「何から始める？」から決められる)。
+    console.error("saveOnboardingProfile: tasks作成失敗", taskError);
+  }
+
   if (input.goalAmount) {
     const periodMonths = Number(input.goalPeriodMonths);
     const { error: goalError } = await supabase.from("goals").insert({
@@ -200,6 +189,8 @@ export async function saveOnboardingProfile(
       await recalcLinkedGoals(business.id);
     }
   }
+
+  (await cookies()).delete(ONBOARDING_DRAFT_COOKIE);
 
   revalidatePath("/", "layout");
   redirect("/");

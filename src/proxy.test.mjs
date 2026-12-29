@@ -74,3 +74,19 @@ test("codeが無い場合のログイン判定は従来どおり", async () => {
   assert.equal((await run("/update-password")).to, null);
   assert.equal((await run("/login")).to, "/");
 });
+
+test("未ログインでトップを開くと、ログインではなく最初の質問(/welcome)へ送る", async () => {
+  assert.equal((await run("/")).to, "/welcome");
+});
+
+test("最初の質問(/welcome)は未ログインでも開ける。他の画面は従来どおりログインへ", async () => {
+  assert.equal((await run("/welcome")).to, null);
+  assert.equal((await run("/onboarding")).to, "/login");
+  assert.equal((await run("/tasks")).to, "/login");
+  assert.equal((await run("/settings")).to, "/login");
+});
+
+test("ログイン済みならトップをそのまま開く", async () => {
+  state.user = { id: "u" };
+  assert.equal((await run("/")).to, null);
+});

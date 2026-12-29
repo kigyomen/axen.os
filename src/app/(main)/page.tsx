@@ -7,6 +7,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { StatCard } from "@/components/ui/StatCard";
 import { HomeGreeting } from "@/components/home/HomeGreeting";
 import { StartGuideCard } from "@/components/home/StartGuideCard";
+import { TodayStepCard } from "@/components/home/TodayStepCard";
 import { StreakCard } from "@/components/home/StreakCard";
 import { QuoteCard } from "@/components/home/QuoteCard";
 import { OfficialLineCard } from "@/components/line/OfficialLineCard";
@@ -106,6 +107,8 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-8">
       <section className="animate-fade-in-up flex flex-col gap-3">
         <HomeGreeting displayName={profile?.display_name ?? null} isFirstDay={isFirstDay} />
+        {/* 最初に「今日やること」が分かるよう一番上に出す。タスクが無ければ決める入口を出す */}
+        {topTask ? <TodayStepCard title={topTask.title} /> : <StartGuideCard />}
         {streak ? <StreakCard streak={streak} /> : null}
         <QuoteCard />
       </section>
@@ -113,9 +116,11 @@ export default async function DashboardPage() {
       {/* 行動の合計が3回以上になったら公式LINEを案内する(連続記録の読み込み結果を使い回す) */}
       {streak && shouldShowOfficialLineCard(streak.totalActions) ? <OfficialLineCard /> : null}
 
-      <section className="animate-fade-in-up">
-        <StartGuideCard />
-      </section>
+      {topTask ? (
+        <section className="animate-fade-in-up">
+          <StartGuideCard />
+        </section>
+      ) : null}
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {salesTotal > 0 ? (
